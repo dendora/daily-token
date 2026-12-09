@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import Cover from "./Cover.astro";
 import Day from "./Day.astro";
 import { getDays } from "../lib/content";
 import { paths, longDate, type Lang } from "../lib/days";
@@ -27,7 +28,9 @@ const t = lang === "hu"
   content
   rss={paths.rss(lang)}
   ogType="article"
+  ogImage={`/og/${date}-${lang}.png`}
 >
+  <Cover slot="cover" day={day} />
   <main>
     <Day day={day} />
     <nav class="pager" aria-label={t.nav}>
@@ -61,6 +64,11 @@ const t = lang === "hu"
   .pager a {
     display: grid;
     padding-block: 0.5rem;
+  }
+  @media (min-width: 64rem) {
+    .pager {
+      margin-inline-start: calc(var(--rail-width) + var(--rail-gap));
+    }
   }
   .next {
     text-align: end;

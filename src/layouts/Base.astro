@@ -16,10 +16,13 @@ interface Props {
   rss?: string;
   /** Open Graph type: "article" on day pages. */
   ogType?: "website" | "article";
+  /** Site-relative path of the share image; default is the language's static card. */
+  ogImage?: string;
 }
-const { lang, title, description, alt = { hu: paths.home("hu"), en: paths.home("en") }, alternates: withAlternates = true, content = false, rss, ogType = "website" } = Astro.props;
+const { lang, title, description, alt = { hu: paths.home("hu"), en: paths.home("en") }, alternates: withAlternates = true, content = false, rss, ogType = "website", ogImage: ogImagePath } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site!).href;
-const ogImage = new URL(`/og-${lang}.png`, Astro.site!).href;
+const ogImage = new URL(ogImagePath ?? `/og-${lang}.png`, Astro.site!).href;
+const hasCover = Astro.slots.has("cover");
 const site = Astro.site!;
 const alternates = [
   { lang: "hu", href: new URL(alt.hu, site).href },
@@ -74,7 +77,7 @@ const languages = [
     {withAlternates && <link rel="alternate" hreflang="x-default" href={alternates[0].href} />}
     {rss && <link rel="alternate" type="application/rss+xml" title={`Dendora ${copy.name}`} href={rss} />}
   </head>
-  <body class:list={{ "has-wordmark": content }}>
+  <body class:list={{ "has-wordmark": content, "has-cover": hasCover }}>
     <header class="masthead">
       <p class="brand">
         <span class="mark" aria-hidden="true" set:html={logo} />
@@ -94,6 +97,7 @@ const languages = [
         </ul>
       </nav>
     </header>
+    {hasCover && <slot name="cover" />}
     {content && <p class="wordmark"><a href={paths.home(lang)}>{copy.name}</a></p>}
 
     <slot />
@@ -148,6 +152,8 @@ const languages = [
     --accent-hover: #115e59;
     --display: "Instrument Serif", "Instrument Serif Fallback", ui-serif, Georgia, serif;
     --gutter: clamp(1.25rem, 5vw, 4rem);
+    --rail-width: 16rem;
+    --rail-gap: 3rem;
     color-scheme: light;
   }
 
@@ -196,6 +202,11 @@ const languages = [
 
   body.has-wordmark {
     grid-template-rows: auto auto 1fr auto;
+  }
+
+  body.has-cover {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr auto;
   }
 
   .visually-hidden {

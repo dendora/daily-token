@@ -87,3 +87,37 @@ After the site PR is merged, Grok's first run opens a normal daily PR. The user 
 - Weekdays only (2026-12-09; easy to change in `docs/DAILY.md`).
 - Global AI news in both languages, Hungarian items too when interesting.
 - Every daily PR waits for the user's review and merge.
+
+## Part C: design pass (2026-12-09)
+
+Goal: the day page stops looking like a plain document, without inventing data or adding stock imagery. Everything below is generated from the day's own file at build time; nobody makes images by hand.
+
+### Day cover ("napi jel")
+
+- `src/lib/cover.ts`: pure function `coverSvg(day, { width, height })` returning an SVG string. Deterministic: seeded by the date (same day, same picture; different days differ).
+- One smooth horizontal wave per item, stacked top to bottom; each wave's frequency and phase come from a hash of that item's first source domain plus the date, amplitude from the item body length. Paper-coloured strokes (`#f9fafb`, varying opacity 0.35–1) on a flat accent band `#0f766e`. No text inside, `aria-hidden`.
+- On the page: a full-bleed band (edge to edge, ~40vh desktop, ~28vh phone) between the masthead and the day's title. One motion: the waves draw in once on load (stroke-dashoffset, ~1.2 s, slight stagger), none under `prefers-reduced-motion`.
+- Archive and the home "previous days" list show the same cover as a small thumbnail (~120×48) next to each day.
+
+### Day layout
+
+- Masthead as now. Under the cover: long date, the day's title in Instrument Serif (display size, max 3 lines at 360 px), summary.
+- Desktop (≥ 1024 px): two columns. Left a sticky rail (~16rem) with the date and the list of item titles linking to `#hir-1…` / `#item-1…`; right the items (max 40rem). Phone: no rail; items follow the summary.
+- First item is the lead: its title one step larger (Instrument Serif); the rest keep the current h2 style. No cards, no icons, no numbering badges.
+- Source links show the name as now.
+
+### Per-day share image
+
+- `/og/YYYY-MM-DD-hu.png` and `/og/YYYY-MM-DD-en.png` (1200×630), built at build time with `satori` + `@resvg/resvg-js` in an Astro endpoint. Layout: D mark + "Dendora · AI Napi" small at top, long date, the day's title in Instrument Serif (max 3 lines, shrink to fit), the cover as a strip along the bottom (embedded as an SVG data URI).
+- Fonts for satori must be TTF/OTF: commit `src/assets/fonts/InstrumentSerif-Regular.ttf` (from the google/fonts repo, OFL) and `Inter-Regular.ttf`/`Inter-Bold.ttf` (copy from the dendora.hu repo `public/fonts/`).
+- Day pages use it as `og:image`; other pages keep `/og-hu.png` / `/og-en.png`.
+
+### Must not change
+
+- With zero days the home pages stay identical to the coming-soon page.
+- Schema, routes, RSS, sitemap, hreflang, the AI note in the footer.
+
+### Acceptance
+
+- Build, tests (new: `cover.ts` is deterministic and differs per date; OG endpoint returns a 1200×630 PNG), dry-run deploy pass.
+- Screenshots 360 px and 1440 px, hu and en, of the home and a day page, using the real day files from branch `daily/2026-12-09` copied in locally and not committed. One OG image per language viewed. No horizontal scroll, WCAG AA, visible focus, reduced motion respected.

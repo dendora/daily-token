@@ -1,5 +1,6 @@
 ---
 import { paths, shortDate, type DayData } from "../lib/days";
+import { coverSvg } from "../lib/cover";
 import { typo } from "../lib/typo";
 
 interface Props {
@@ -14,8 +15,11 @@ const { days, heading } = Astro.props;
     <ul class="list">
       {days.map((d) => (
         <li>
-          <time datetime={d.date}>{shortDate(d.date, d.lang)}</time>
-          <a href={paths.day(d.lang, d.date)}>{typo(d.title, d.lang)}</a>
+          <a class="thumb" href={paths.day(d.lang, d.date)} tabindex="-1" aria-hidden="true" set:html={coverSvg(d, { width: 120, height: 48 })} />
+          <div>
+            <time datetime={d.date}>{shortDate(d.date, d.lang)}</time>
+            <a href={paths.day(d.lang, d.date)}>{typo(d.title, d.lang)}</a>
+          </div>
         </li>
       ))}
     </ul>
@@ -38,18 +42,30 @@ const { days, heading } = Astro.props;
   }
   li {
     display: grid;
-    grid-template-columns: 8.5rem 1fr;
-    gap: 0.25rem 1rem;
+    grid-template-columns: 7.5rem 1fr;
+    align-items: start;
+    gap: 1rem;
     padding-block: 0.625rem;
+  }
+  .thumb {
+    display: block;
+    width: 7.5rem;
+    height: 3rem;
+    margin-top: 0.125rem;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+  .thumb :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  li div {
+    display: grid;
+    gap: 0.125rem;
   }
   time {
     color: var(--ink-soft);
     font-size: 0.9375rem;
-    padding-top: 0.0625rem;
-  }
-  @media (max-width: 30rem) {
-    li {
-      grid-template-columns: 1fr;
-    }
   }
 </style>
