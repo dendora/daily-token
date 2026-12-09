@@ -27,3 +27,7 @@ npm ci && npm run build
 npx vitest run
 npx wrangler deploy --dry-run
 ```
+
+## Code Review Rules
+
+For pull requests from `daily/*` branches (daily content): review the text, not code. Follow `docs/EDITING.md`. Flag as P1 any claim not supported by its linked source, any changed or missing source URL, and any hu/en mismatch; flag clumsy or translated-sounding Hungarian with a suggested rewrite.
