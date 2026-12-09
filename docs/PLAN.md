@@ -5,7 +5,7 @@ Status: draft for review. Author: planning session (Opus). Builder: a cheaper mo
 ## Flow
 
 1. We develop the site here, in PRs, as today.
-2. Every morning Grok writes `src/content/daily/hu/YYYY-MM-DD.md` and `src/content/daily/en/YYYY-MM-DD.md`, and opens a PR from branch `daily/YYYY-MM-DD`.
+2. Every weekday morning Grok writes `src/content/daily/hu/YYYY-MM-DD.md` and `src/content/daily/en/YYYY-MM-DD.md`, and opens a PR from branch `daily/YYYY-MM-DD`.
 3. Workers Builds builds the branch; Cloudflare's app posts the preview link (`https://daily-yyyy-mm-dd-ai-daily.speier.workers.dev`) on the PR.
 4. The user reads the preview and merges, which deploys production. Grok never merges and never pushes to `main`.
 
@@ -71,8 +71,8 @@ Vitest: `typo.ts` cases, the day-pair validator (missing en, mismatched sources,
 
 Grok has GitHub access and runs on its own schedule, so there is no editor code. The repo only holds the brief it follows: `docs/DAILY.md`, short and plain:
 
-- Every morning: open a PR from branch `daily/YYYY-MM-DD` with exactly two files, `src/content/daily/hu/YYYY-MM-DD.md` and `src/content/daily/en/YYYY-MM-DD.md`, in the frontmatter format above (copy of the schema plus one example).
-- Content: AI news from the last 24 hours, 3–8 items, each with at least one source link you actually opened, primary sources first. Neutral tone, no hype, no speculation. Hungarian is the source text, English says the same. Hungarian „…” quotes.
+- Every weekday morning (Monday to Friday, Budapest time): open a PR from branch `daily/YYYY-MM-DD` with exactly two files, `src/content/daily/hu/YYYY-MM-DD.md` and `src/content/daily/en/YYYY-MM-DD.md`, in the frontmatter format above (copy of the schema plus one example).
+- Content: global AI news, plus Hungarian AI news when there is something worth reading, from the last 24 hours (Monday covers the weekend), 3–8 items, each with at least one source link you actually opened, primary sources first. Neutral tone, no hype, no speculation. Hungarian is the source text, English says the same. Hungarian „…” quotes.
 - Don't repeat stories from the last 7 days' files.
 - Never merge, never push to `main`, never touch other files.
 
@@ -82,7 +82,8 @@ The site build is the gate: a malformed day fails the Workers Builds check on th
 
 After the site PR is merged, Grok's first run opens a normal daily PR. The user reviews its preview like any other day. Nothing is published before that.
 
-## Open questions for the user
+## Decisions
 
-- Every day including weekends, or weekdays only?
-- Focus: global AI news only, or also Hungarian/EU items when there are any?
+- Weekdays only (2026-12-09; easy to change in `docs/DAILY.md`).
+- Global AI news in both languages, Hungarian items too when interesting.
+- Every daily PR waits for the user's review and merge.
