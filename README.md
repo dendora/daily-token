@@ -9,6 +9,7 @@ The site is a placeholder for now; the content site arrives in later PRs.
 - [Astro](https://astro.build) static site, Node LTS (see `.nvmrc`), i18n with Hungarian as the default locale at `/` and English under `/en/`.
 - Served by the Cloudflare Worker `ai-daily` with static assets, custom domain `ai.dendora.hu`.
 - Off production (workers.dev, preview URLs) every response carries `X-Robots-Tag: noindex`.
+- Brand assets copied from the dendora.hu site: self-hosted Inter and Instrument Serif in `public/fonts/` (both under the SIL Open Font License; Instrument Serif's licence text is `public/fonts/InstrumentSerif-OFL.txt`), the D mark in `src/assets/dendora-d.svg`, the icons in `public/`.
 
 ## Develop
 
