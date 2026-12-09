@@ -1,3 +1,39 @@
-# Dendora AI Napi
+# Dendora AI Daily
 
-Daily AI news in Hungarian at https://ai.dendora.hu. Infrastructure is being set up.
+A daily digest of AI news, in Hungarian first and in English too: https://ai.dendora.hu (Hungarian, "Dendora AI Napi") and https://ai.dendora.hu/en/ (English).
+
+The site is a placeholder for now; the content site arrives in later PRs.
+
+## Stack
+
+- [Astro](https://astro.build) static site, Node LTS (see `.nvmrc`), i18n with Hungarian as the default locale at `/` and English under `/en/`.
+- Served by the Cloudflare Worker `ai-daily` with static assets, custom domain `ai.dendora.hu`.
+- Off production (workers.dev, preview URLs) every response carries `X-Robots-Tag: noindex`.
+- Brand assets copied from the dendora.hu site: self-hosted Inter and Instrument Serif in `public/fonts/` (both under the SIL Open Font License; Instrument Serif's licence text is `public/fonts/InstrumentSerif-OFL.txt`), the D mark in `src/assets/dendora-d.svg`, the icons in `public/`.
+
+## Develop
+
+```sh
+npm ci
+npm run dev        # Astro dev server
+npm run build      # outputs ./dist
+npm run preview    # the built site through the Worker (wrangler dev)
+```
+
+## Deploy and previews
+
+Cloudflare Workers Builds builds the repo; nothing runs in GitHub Actions and there are no repo secrets.
+
+- Merge to `main` deploys production (`wrangler deploy`).
+- Every other branch gets a preview at `https://<branch>-ai-daily.<subdomain>.workers.dev` (`wrangler versions upload`). Cloudflare's GitHub app posts the link on the PR and reports the build as a check, so a failed build is visible before merge.
+
+## Content
+
+Content changes arrive as PRs, one file per day and language:
+
+```
+src/content/daily/hu/YYYY-MM-DD.md   # Hungarian (default)
+src/content/daily/en/YYYY-MM-DD.md   # English
+```
+
+The Hungarian file is the source; the English one carries the same day.

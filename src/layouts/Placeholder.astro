@@ -1,0 +1,285 @@
+---
+import logo from "../assets/dendora-d.svg?raw";
+
+interface Props {
+  lang: "hu" | "en";
+  title: string;
+}
+const { lang, title } = Astro.props;
+const site = Astro.site!;
+const alternates = [
+  { lang: "hu", href: new URL("/", site).href },
+  { lang: "en", href: new URL("/en/", site).href },
+];
+
+const copy = {
+  hu: {
+    name: "AI Napi",
+    lead: "Naponta egy rövid, magyar nyelvű összefoglaló arról, ami a mesterséges intelligenciában történt.",
+    soon: "Hamarosan indul.",
+    maker: "A Dendora projektje",
+    langNav: "Nyelv",
+  },
+  en: {
+    name: "AI Daily",
+    lead: "A short daily digest of what happened in AI, in Hungarian and English.",
+    soon: "Launching soon.",
+    maker: "A Dendora project",
+    langNav: "Language",
+  },
+}[lang];
+
+const languages = [
+  { lang: "hu", href: "/", label: "Magyar" },
+  { lang: "en", href: "/en/", label: "English" },
+] as const;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={copy.lead} />
+    <meta name="theme-color" content="#f9fafb" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={alternates[0].href} />
+  </head>
+  <body>
+    <header class="masthead">
+      <p class="brand">
+        <span class="mark" aria-hidden="true" set:html={logo} />
+        Dendora
+      </p>
+      <nav aria-label={copy.langNav}>
+        <ul class="langs">
+          {languages.map((l) => (
+            <li>
+              {l.lang === lang ? (
+                <a href={l.href} aria-current="page">{l.label}</a>
+              ) : (
+                <a href={l.href} hreflang={l.lang} lang={l.lang}>{l.label}</a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <h1><span class="visually-hidden">Dendora </span>{copy.name}</h1>
+      <p class="lead">{copy.lead}</p>
+      <p class="soon">{copy.soon}</p>
+    </main>
+
+    <footer>
+      <a href="https://dendora.hu">{copy.maker}</a>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  @font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("/fonts/inter-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  @font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("/fonts/inter-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  /* Instrument Serif (OFL, see /fonts/InstrumentSerif-OFL.txt) */
+  @font-face {
+    font-family: "Instrument Serif";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/instrument-serif-regular.woff2") format("woff2");
+  }
+  /* Local fallback scaled to Instrument Serif so the swap doesn't shift layout */
+  @font-face {
+    font-family: "Instrument Serif Fallback";
+    src: local("Times New Roman"), local("Times"), local("Liberation Serif");
+    size-adjust: 84.8%;
+    ascent-override: 116.7%;
+    descent-override: 36.6%;
+    line-gap-override: 0%;
+  }
+
+  :root {
+    --paper: #f9fafb;
+    --ink: #111827;
+    --ink-soft: #4b5563;
+    --accent: #0f766e;
+    --accent-hover: #115e59;
+    --display: "Instrument Serif", "Instrument Serif Fallback", ui-serif, Georgia, serif;
+    --gutter: clamp(1.25rem, 5vw, 4rem);
+    color-scheme: light;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: clamp(1.25rem, 3vw, 2.5rem) var(--gutter);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  a {
+    color: var(--accent);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+  }
+  a:hover {
+    color: var(--accent-hover);
+    text-decoration-thickness: 2px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+
+<style>
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    font-weight: 600;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+  }
+  .mark {
+    display: flex;
+    width: 1.75rem;
+  }
+  .mark :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+
+  .langs {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+  }
+  .langs a {
+    display: block;
+    padding: 0.75rem 0.875rem;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .langs a:hover {
+    color: var(--ink);
+    background: #e5e7eb;
+  }
+  .langs a[aria-current="page"] {
+    color: var(--paper);
+    background: var(--ink);
+    font-weight: 600;
+  }
+
+  main {
+    align-self: center;
+    padding-block: clamp(3rem, 10vh, 8rem);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    font-synthesis: none;
+    font-size: clamp(5.5rem, 32vw, 22rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    /* optical alignment: pull the A's side bearing to the text edge */
+    margin-inline-start: -0.02em;
+  }
+
+  .lead {
+    max-width: 34rem;
+    margin: clamp(2rem, 5vw, 4.5rem) 0 0;
+    font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
+    line-height: 1.5;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+
+  .soon {
+    margin: 1.25rem 0 0;
+    font-family: var(--display);
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    line-height: 1.1;
+    color: var(--accent);
+  }
+
+  footer {
+    font-size: 0.875rem;
+  }
+  footer a {
+    display: inline-block;
+    padding-block: 0.75rem;
+    color: var(--ink-soft);
+  }
+  footer a:hover {
+    color: var(--ink);
+  }
+</style>

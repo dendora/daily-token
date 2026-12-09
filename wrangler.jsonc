@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ai-daily",
+  "account_id": "1fdf8765193b637077421c8e9e090ea0",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // The Worker runs first on every request to add X-Robots-Tag off production.
+    "run_worker_first": true
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [{ "pattern": "ai.dendora.hu", "custom_domain": true }],
+  "observability": { "enabled": true }
+}
