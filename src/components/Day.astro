@@ -1,5 +1,5 @@
 ---
-import { longDate, type DayData } from "../lib/days";
+import { longDate, shortDate, type DayData } from "../lib/days";
 import { typo } from "../lib/typo";
 
 interface Props {
@@ -10,28 +10,44 @@ const lang = day.lang;
 const sourceLabel = (n: number) =>
   lang === "hu" ? (n > 1 ? "Források:" : "Forrás:") : n > 1 ? "Sources:" : "Source:";
 const t = (s: string) => typo(s, lang);
+const anchor = (n: number) => `${lang === "hu" ? "hir" : "item"}-${n + 1}`;
+const railLabel = lang === "hu" ? "A nap hírei" : "Items of the day";
 ---
 <article class="day">
-  <p class="date"><time datetime={day.date}>{longDate(day.date, lang)}</time></p>
-  <h1>{t(day.title)}</h1>
-  <p class="summary">{t(day.summary)}</p>
-  {day.items.map((item) => (
-    <section>
-      <h2>{t(item.title)}</h2>
-      <p>{t(item.body)}</p>
-      <p class="sources">
-        {sourceLabel(item.sources.length)}{" "}
-        {item.sources.map((s, n) => (
-          <>{n > 0 && ", "}<a href={s.url} rel="noopener">{s.name}</a></>
+  <header>
+    <p class="date"><time datetime={day.date}>{longDate(day.date, lang)}</time></p>
+    <h1>{t(day.title)}</h1>
+    <p class="summary">{t(day.summary)}</p>
+  </header>
+  <div class="body">
+    <nav class="rail" aria-label={railLabel}>
+      <p class="rail-date">{shortDate(day.date, lang)}</p>
+      <ul>
+        {day.items.map((item, n) => (
+          <li><a href={`#${anchor(n)}`}>{t(item.title)}</a></li>
         ))}
-      </p>
-    </section>
-  ))}
+      </ul>
+    </nav>
+    <div class="items">
+      {day.items.map((item, n) => (
+        <section id={anchor(n)} class:list={{ lead: n === 0 }}>
+          <h2>{t(item.title)}</h2>
+          <p>{t(item.body)}</p>
+          <p class="sources">
+            {sourceLabel(item.sources.length)}{" "}
+            {item.sources.map((s, i) => (
+              <>{i > 0 && ", "}<a href={s.url} rel="noopener">{s.name}</a></>
+            ))}
+          </p>
+        </section>
+      ))}
+    </div>
+  </div>
 </article>
 
 <style>
-  .day {
-    max-width: 40rem;
+  header {
+    max-width: 52rem;
   }
   .date {
     margin: 0 0 0.75rem;
@@ -43,20 +59,29 @@ const t = (s: string) => typo(s, lang);
     font-family: var(--display);
     font-weight: 400;
     font-synthesis: none;
-    font-size: clamp(2.25rem, 1.5rem + 3.5vw, 3.75rem);
+    font-size: clamp(2.25rem, 1.5rem + 3.5vw, 4.25rem);
     line-height: 1.05;
     letter-spacing: -0.015em;
     text-wrap: balance;
   }
   .summary {
     margin: 1.25rem 0 0;
+    max-width: 40rem;
     font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
     line-height: 1.5;
     color: var(--ink-soft);
     text-wrap: pretty;
   }
+
+  .rail {
+    display: none;
+  }
+  .items {
+    max-width: 40rem;
+  }
   section {
     margin-top: clamp(2rem, 5vw, 3rem);
+    scroll-margin-top: 1.5rem;
   }
   h2 {
     margin: 0 0 0.5rem;
@@ -66,6 +91,15 @@ const t = (s: string) => typo(s, lang);
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
+  .lead h2 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-synthesis: none;
+    font-size: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.75rem;
+  }
   section p {
     margin: 0;
     text-wrap: pretty;
@@ -74,5 +108,44 @@ const t = (s: string) => typo(s, lang);
     margin-top: 0.5rem;
     font-size: 0.9375rem;
     color: var(--ink-soft);
+  }
+
+  @media (min-width: 64rem) {
+    .body {
+      display: grid;
+      grid-template-columns: var(--rail-width) minmax(0, 40rem);
+      column-gap: var(--rail-gap);
+      align-items: start;
+    }
+    .rail {
+      display: block;
+      position: sticky;
+      top: 1.5rem;
+      margin-top: clamp(2rem, 5vw, 3rem);
+      font-size: 0.9375rem;
+      line-height: 1.4;
+    }
+    .rail-date {
+      margin: 0 0 0.75rem;
+      color: var(--ink-soft);
+    }
+    .rail ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .rail li + li {
+      margin-top: 0.25rem;
+    }
+    .rail a {
+      display: block;
+      padding-block: 0.375rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .rail a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
   }
 </style>

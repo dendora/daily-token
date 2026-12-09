@@ -2,6 +2,8 @@
 
 A daily digest of AI news, in Hungarian first and in English too: https://ai.dendora.hu (Hungarian, "Dendora AI Napi") and https://ai.dendora.hu/en/ (English).
 
+Each day page has a generated cover and a per-day share image (`/og/YYYY-MM-DD-<lang>.png`, built with satori and resvg from the day's own file; fonts in `src/assets/fonts/`: Instrument Serif and Inter, both SIL OFL).
+
 Until the first day is published, `/` and `/en/` show a coming-soon page; from the first day on they show the latest digest.
 
 ## Stack
