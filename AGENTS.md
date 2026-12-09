@@ -14,7 +14,7 @@ Cloudflare Workers Builds (connected to this repo in Cloudflare; no GitHub Actio
 
 - `main`: `npm ci`, `npm run build`, `npx wrangler deploy` to production.
 - Any other branch: same build, then `npx wrangler versions upload`, which gives the branch a preview URL `https://<branch>-ai-daily.<subdomain>.workers.dev`. Cloudflare's GitHub app posts it on the PR and reports the build as a check, so a failed build is red before merge.
-- Never push to `main` directly; everything arrives as a PR.
+- Site changes (code, design, docs) are pushed to `main` directly once the user has seen them; pull requests are only for daily content from Grok.
 
 ## Content rule
 
