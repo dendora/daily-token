@@ -1,13 +1,13 @@
-# Plan: daily site and Grok editor
+# Plan: daily site and Grok brief
 
 Status: draft for review. Author: planning session (Opus). Builder: a cheaper model, one PR per part.
 
 ## Flow
 
 1. We develop the site here, in PRs, as today.
-2. Every morning a scheduled job (the "editor") asks Grok for the day's AI news, validates the answer, writes `src/content/daily/hu/YYYY-MM-DD.md` and `src/content/daily/en/YYYY-MM-DD.md`, and opens a PR from branch `daily/YYYY-MM-DD`.
+2. Every morning Grok writes `src/content/daily/hu/YYYY-MM-DD.md` and `src/content/daily/en/YYYY-MM-DD.md`, and opens a PR from branch `daily/YYYY-MM-DD`.
 3. Workers Builds builds the branch; Cloudflare's app posts the preview link (`https://daily-yyyy-mm-dd-ai-daily.speier.workers.dev`) on the PR.
-4. The user reads the preview and merges, which deploys production. The editor never merges and never pushes to `main`.
+4. The user reads the preview and merges, which deploys production. Grok never merges and never pushes to `main`.
 
 ## Part A: site (PR `site/daily`)
 
@@ -67,53 +67,22 @@ Vitest: `typo.ts` cases, the day-pair validator (missing en, mismatched sources,
 - With one real day (see "First issue" below) on a scratch branch: home, day page, archive, RSS and sitemap render in both languages; 360 px and 1440 px screenshots checked; WCAG AA; no horizontal scroll.
 - A deliberately broken fixture (missing en file, http source) fails the build with a clear message.
 
-## Part B: editor (PR `editor/grok`)
+## Part B: Grok's brief (same PR as A)
 
-A separate Worker `ai-daily-editor` in `editor/` (own `package.json`, `wrangler.jsonc`, no routes, `workers_dev: false`). Kept apart from the site Worker so the xAI key and the GitHub token never sit on the public Worker or its preview versions.
+Grok has GitHub access and runs on its own schedule, so there is no editor code. The repo only holds the brief it follows: `docs/DAILY.md`, short and plain:
 
-### Run
+- Every morning: open a PR from branch `daily/YYYY-MM-DD` with exactly two files, `src/content/daily/hu/YYYY-MM-DD.md` and `src/content/daily/en/YYYY-MM-DD.md`, in the frontmatter format above (copy of the schema plus one example).
+- Content: AI news from the last 24 hours, 3–8 items, each with at least one source link you actually opened, primary sources first. Neutral tone, no hype, no speculation. Hungarian is the source text, English says the same. Hungarian „…” quotes.
+- Don't repeat stories from the last 7 days' files.
+- Never merge, never push to `main`, never touch other files.
 
-- Cron `0 4 * * *` (UTC; 05:00 Budapest in winter, 06:00 in summer).
-- `editor/src/run.ts` holds the whole job using only `fetch`, so the same code runs in the Worker's `scheduled` handler and locally: `npm run editor:once [--date YYYY-MM-DD] [--dry-run]` (Node, secrets from `editor/.dev.vars`, gitignored). `--dry-run` writes the two files to `dist-editor/` instead of opening a PR.
-- Date = today in `Europe/Budapest`.
-
-### Steps
-
-1. Stop quietly if branch `daily/<date>` or `src/content/daily/hu/<date>.md` on `main` already exists (rerun-safe).
-2. Read the source URLs of the last 7 days from `main` (GitHub contents API) and pass them to Grok as already covered.
-3. One call to `POST https://api.x.ai/v1/responses`: model from var `XAI_MODEL` (default `grok-4.7`), tools `web_search` and `x_search` (`from_date` = yesterday), `text.format` = json_schema of the day in both languages (`title_hu/en`, `summary_hu/en`, items with `title_hu/en`, `body_hu/en`, `sources[{name,url}]`). Prompt in `editor/prompt.md` (editable without code changes): last 24 hours only, 3–8 items, neutral tone, no hype words, no speculation, prefer primary sources (company blog, paper, official post), Hungarian with „…” quotes. One retry on 5xx/timeout.
-4. Validate with the same zod schema as the site (`src/lib/day-schema.ts`, imported by both). Drop an item whose source URL is not in the response's `citations` (Grok never opened it) or whose GET fails (404/5xx/DNS). A 401/403 (bot blocking) keeps the item and lists it under "check by hand" in the PR body.
-5. Fewer than 3 items left, or the API fails twice: open a GitHub issue "Daily <date> failed" with the reason, no PR.
-6. Serialize both files with the `yaml` package (deterministic key order), commit them as one commit via the git data API (blob, tree, commit, ref `daily/<date>`), open the PR: title "Napi: <date>", body = hu item titles with sources, the "check by hand" list, model and usage (tokens, searches, X posts fetched) from `usage.server_side_tool_usage_details`. No auto-merge, ever.
-
-### Secrets and setup (one-time)
-
-- `XAI_API_KEY`, `GITHUB_TOKEN` as Worker secrets (`cf-token` + `wrangler secret put` from stdin). The token is a fine-grained PAT the user creates: repo `dendora/ai-daily` only, Contents: write, Pull requests: write, Issues: write; max 1 year expiry, rotation date noted in `editor/README.md`.
-- Second Workers Builds connection for `ai-daily-editor`: root `editor/`, deploy on `main`, build watch path `editor/**`. The site's build watch path excludes `editor/**`.
-- Needs the Workers Paid plan (scheduled handlers on Free get 10 ms CPU; Paid allows the 15 min wall clock a 1–3 min Grok call needs).
-
-### Cost (xAI list prices, 2026-12)
-
-grok-4.7 $2/M input, $6/M output; web_search $5 per 1k calls; x_search $5 per 1k posts fetched. Expected well under $1 a day; the PR body shows the real usage, so the estimate is checked from day one.
-
-### Tests
-
-Vitest + MSW: Budapest date across DST, rerun stop, citation filter, URL check outcomes, the <3 items issue path, serializer round trip through the site schema, the GitHub call sequence. No live API calls in tests.
-
-### Acceptance
-
-- `npm run editor:once -- --dry-run` against the real API produces two files that pass the site build.
-- One real run against the repo opens a correct `daily/<date>` PR, and its preview shows the day.
-- Running it again the same day does nothing.
+The site build is the gate: a malformed day fails the Workers Builds check on the PR.
 
 ## First issue
 
-After A and B are merged, the editor's first run opens a normal daily PR. The user reviews its preview like any other day. Nothing is published before that.
+After the site PR is merged, Grok's first run opens a normal daily PR. The user reviews its preview like any other day. Nothing is published before that.
 
 ## Open questions for the user
 
 - Every day including weekends, or weekdays only?
-- Publishing time: PR opened around 05:00–06:00 Budapest time?
-- Is the Cloudflare account on Workers Paid ($5/month)? The editor needs it.
-- xAI: is there an API key with credit, or does one need creating?
-- Focus: global AI news only, or also Hungarian/EU items (regulation, local companies) when there are any?
+- Focus: global AI news only, or also Hungarian/EU items when there are any?
