@@ -1,6 +1,7 @@
 {
   "name": "ai-daily",
   "private": true,
+  "description": "Dendora AI Daily: a daily AI news digest in Hungarian and English",
   "type": "module",
   "engines": { "node": ">=26" },
   "scripts": {
