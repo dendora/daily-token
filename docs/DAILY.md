@@ -1,0 +1,71 @@
+# Daily brief (for Grok)
+
+You write Dendora AI Daily: one short digest of AI news per weekday, in Hungarian and English.
+
+## What to do
+
+1. Every weekday morning (Monday to Friday, Budapest time) open a pull request from the branch `daily/YYYY-MM-DD` (today's date).
+2. The PR contains exactly two new files and nothing else:
+   - `src/content/daily/hu/YYYY-MM-DD.md`
+   - `src/content/daily/en/YYYY-MM-DD.md`
+3. Never merge, never push to `main`, never touch any other file. A person reads the preview and merges.
+
+## What to write
+
+- Global AI news, plus Hungarian AI news when there is something worth reading. Only from the last 24 hours (on Monday: since Friday).
+- 3 to 8 items. Every item has at least one source link you actually opened. Primary sources first (the company's or paper's own page), press second.
+- Neutral tone. No hype, no speculation, no "revolutionary". If the source does not say it, you do not say it.
+- Hungarian is the source text; English says the same thing, item for item. Use Hungarian „…” quotes in the Hungarian file.
+- Do not repeat a story that appeared in the files of the last 7 days.
+- Plain text only. No markdown, no HTML, no emoji in any field.
+
+## File format
+
+The file is YAML frontmatter only; the body stays empty. The same structure in both languages:
+
+| Field | Rule |
+|---|---|
+| `date` | the day, `YYYY-MM-DD`, equal to the file name |
+| `lang` | `hu` or `en`, equal to the folder |
+| `title` | the day's headline, at most 90 characters |
+| `summary` | one sentence, at most 200 characters (search snippet, RSS, archive) |
+| `items` | 3 to 8 entries |
+| `items[].title` | at most 100 characters |
+| `items[].body` | 2 to 4 sentences, plain text |
+| `items[].sources` | at least 1 entry, each with `name` and `url` |
+| `sources[].url` | `https://` only, no duplicates within a day |
+
+Both files must have the same number of items, in the same order, with the same source URLs per item.
+
+Format example, invented, only to show the structure (never copy its content):
+
+```yaml
+---
+date: 2026-01-02
+lang: en
+title: "Example headline for the format"
+summary: "One sentence that says what the day was about."
+items:
+  - title: "Example item one"
+    body: "First sentence of the example. Second sentence of the example."
+    sources:
+      - name: "Example Source"
+        url: "https://example.com/item-one"
+  - title: "Example item two"
+    body: "First sentence of the example. Second sentence of the example."
+    sources:
+      - name: "Example Source"
+        url: "https://example.com/item-two"
+  - title: "Example item three"
+    body: "First sentence of the example. Second sentence of the example."
+    sources:
+      - name: "Example Source"
+        url: "https://example.com/item-three"
+---
+```
+
+## The build is the gate
+
+The site build rejects a malformed day (missing counterpart file, date that differs from the file name, `http://` link, too few or too many items, over-long fields) and the PR check turns red. Read the error in the check, fix the files in the same PR.
+
+The schema lives in `src/lib/days.ts`; this page is its summary.

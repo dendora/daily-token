@@ -1,0 +1,77 @@
+---
+import { longDate, type DayData } from "../lib/days";
+import { typo } from "../lib/typo";
+
+interface Props {
+  day: DayData;
+}
+const { day } = Astro.props;
+const lang = day.lang;
+const source = lang === "hu" ? "Forrás:" : "Source:";
+const t = (s: string) => typo(s, lang);
+---
+<article class="day">
+  <p class="date"><time datetime={day.date}>{longDate(day.date, lang)}</time></p>
+  <h1>{t(day.title)}</h1>
+  <p class="summary">{t(day.summary)}</p>
+  {day.items.map((item) => (
+    <section>
+      <h2>{t(item.title)}</h2>
+      <p>{t(item.body)}</p>
+      <p class="sources">
+        {source}{" "}
+        {item.sources.map((s, n) => (
+          <>{n > 0 && ", "}<a href={s.url} rel="noopener">{s.name}</a></>
+        ))}
+      </p>
+    </section>
+  ))}
+</article>
+
+<style>
+  .day {
+    max-width: 40rem;
+  }
+  .date {
+    margin: 0 0 0.75rem;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    font-synthesis: none;
+    font-size: clamp(2.25rem, 1.5rem + 3.5vw, 3.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .summary {
+    margin: 1.25rem 0 0;
+    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
+    line-height: 1.5;
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+  section {
+    margin-top: clamp(2rem, 5vw, 3rem);
+  }
+  h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1875rem;
+    line-height: 1.35;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  section p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+  section .sources {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+</style>

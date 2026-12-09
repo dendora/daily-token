@@ -1,0 +1,54 @@
+---
+import Base from "../layouts/Base.astro";
+import DayList from "./DayList.astro";
+import { getDays } from "../lib/content";
+import { paths, monthLabel, type Lang } from "../lib/days";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const days = await getDays(lang);
+const months = [...Map.groupBy(days, (d) => d.date.slice(0, 7)).values()];
+const t = lang === "hu"
+  ? { title: "Archívum", empty: "Még nincs megjelent nap.", description: "A Dendora AI Napi összes napi összefoglalója, a legfrissebbtől." }
+  : { title: "Archive", empty: "No days published yet.", description: "Every Dendora AI Daily digest, newest first." };
+const name = lang === "hu" ? "Dendora AI Napi" : "Dendora AI Daily";
+---
+<Base
+  lang={lang}
+  title={`${t.title} – ${name}`}
+  description={t.description}
+  alt={{ hu: paths.archive("hu"), en: paths.archive("en") }}
+  content
+  rss={paths.rss(lang)}
+>
+  <main>
+    <h1>{t.title}</h1>
+    {days.length === 0 && <p class="empty">{t.empty}</p>}
+    {months.map((group) => (
+      <section>
+        <DayList days={group} heading={monthLabel(group[0].date, lang)} />
+      </section>
+    ))}
+  </main>
+</Base>
+
+<style>
+  main {
+    padding-block: clamp(2rem, 6vw, 4rem);
+  }
+  h1 {
+    margin: 0 0 clamp(1.5rem, 4vw, 2.5rem);
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(2.25rem, 1.5rem + 3.5vw, 3.75rem);
+    line-height: 1.05;
+  }
+  section {
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .empty {
+    color: var(--ink-soft);
+  }
+</style>

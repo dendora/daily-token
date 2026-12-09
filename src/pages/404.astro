@@ -1,0 +1,33 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base
+  lang="hu"
+  title="404 – Dendora AI Napi"
+  description="Ez az oldal nem található. / This page does not exist."
+  alternates={false}
+>
+  <main>
+    <h1>404</h1>
+    <p>Ez az oldal nem található. <a href="/">Vissza a Dendora AI Napi címlapjára</a>.</p>
+    <p lang="en">This page does not exist. <a href="/en/">Back to the Dendora AI Daily home page</a>.</p>
+  </main>
+</Base>
+
+<style>
+  main {
+    align-self: center;
+    padding-block: clamp(3rem, 10vh, 8rem);
+  }
+  h1 {
+    margin: 0 0 1.5rem;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(4rem, 20vw, 10rem);
+    line-height: 0.9;
+  }
+  p {
+    margin: 0 0 0.5rem;
+    font-size: 1.1875rem;
+  }
+</style>

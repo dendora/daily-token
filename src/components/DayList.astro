@@ -1,0 +1,55 @@
+---
+import { paths, shortDate, type DayData } from "../lib/days";
+import { typo } from "../lib/typo";
+
+interface Props {
+  days: DayData[];
+  heading?: string;
+}
+const { days, heading } = Astro.props;
+---
+{days.length > 0 && (
+  <>
+    {heading && <h2 class="list-heading">{heading}</h2>}
+    <ul class="list">
+      {days.map((d) => (
+        <li>
+          <time datetime={d.date}>{shortDate(d.date, d.lang)}</time>
+          <a href={paths.day(d.lang, d.date)}>{typo(d.title, d.lang)}</a>
+        </li>
+      ))}
+    </ul>
+  </>
+)}
+
+<style>
+  .list-heading {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    line-height: 1.1;
+  }
+  .list {
+    max-width: 40rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 0.25rem 1rem;
+    padding-block: 0.625rem;
+  }
+  time {
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    padding-top: 0.0625rem;
+  }
+  @media (max-width: 30rem) {
+    li {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

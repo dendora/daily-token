@@ -1,0 +1,10 @@
+---
+import DayPage from "../components/DayPage.astro";
+import { getDays } from "../lib/content";
+
+export async function getStaticPaths() {
+  return (await getDays("hu")).map((d) => ({ params: { date: d.date } }));
+}
+const { date } = Astro.params;
+---
+<DayPage lang="hu" date={date} />

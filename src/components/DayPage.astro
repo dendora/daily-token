@@ -1,0 +1,71 @@
+---
+import Base from "../layouts/Base.astro";
+import Day from "./Day.astro";
+import { getDays } from "../lib/content";
+import { paths, longDate, type Lang } from "../lib/days";
+
+interface Props {
+  lang: Lang;
+  date: string;
+}
+const { lang, date } = Astro.props;
+const days = await getDays(lang);
+const index = days.findIndex((d) => d.date === date);
+const day = days[index];
+const newer = days[index - 1];
+const older = days[index + 1];
+const name = lang === "hu" ? "Dendora AI Napi" : "Dendora AI Daily";
+const t = lang === "hu"
+  ? { older: "Előző nap", newer: "Következő nap", nav: "Másik nap" }
+  : { older: "Previous day", newer: "Next day", nav: "Other days" };
+---
+<Base
+  lang={lang}
+  title={`${day.title} – ${name}`}
+  description={day.summary}
+  alt={{ hu: paths.day("hu", date), en: paths.day("en", date) }}
+  content
+  rss={paths.rss(lang)}
+>
+  <main>
+    <Day day={day} />
+    <nav class="pager" aria-label={t.nav}>
+      {older ? (
+        <a href={paths.day(lang, older.date)} rel="prev">
+          <span class="dir">{t.older}</span>
+          <span class="what">{longDate(older.date, lang)}</span>
+        </a>
+      ) : <span />}
+      {newer ? (
+        <a href={paths.day(lang, newer.date)} rel="next" class="next">
+          <span class="dir">{t.newer}</span>
+          <span class="what">{longDate(newer.date, lang)}</span>
+        </a>
+      ) : <span />}
+    </nav>
+  </main>
+</Base>
+
+<style>
+  main {
+    padding-block: clamp(2rem, 6vw, 4rem);
+  }
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    max-width: 40rem;
+    margin-top: clamp(3rem, 8vw, 5rem);
+  }
+  .pager a {
+    display: grid;
+    padding-block: 0.5rem;
+  }
+  .next {
+    text-align: end;
+  }
+  .dir {
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+import Base from "../layouts/Base.astro";
+import Placeholder from "../layouts/Placeholder.astro";
+import Day from "./Day.astro";
+import DayList from "./DayList.astro";
+import { getDays } from "../lib/content";
+import { paths, type Lang } from "../lib/days";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const days = await getDays(lang);
+const [latest, ...older] = days;
+const name = lang === "hu" ? "Dendora AI Napi" : "Dendora AI Daily";
+const t = lang === "hu"
+  ? { previous: "Előző napok", all: "Az összes nap az archívumban" }
+  : { previous: "Previous days", all: "All days in the archive" };
+---
+{latest ? (
+  <Base
+    lang={lang}
+    title={`${name} – ${latest.title}`}
+    description={latest.summary}
+    content
+    rss={paths.rss(lang)}
+  >
+    <main>
+      <Day day={latest} />
+      <div class="previous">
+        <DayList days={older.slice(0, 7)} heading={t.previous} />
+        <p class="all"><a href={paths.archive(lang)}>{t.all}</a></p>
+      </div>
+    </main>
+  </Base>
+) : (
+  <Placeholder
+    lang={lang}
+    title={lang === "hu" ? "Dendora AI Napi – hamarosan" : "Dendora AI Daily – coming soon"}
+  />
+)}
+
+<style>
+  main {
+    padding-block: clamp(2rem, 6vw, 4rem);
+  }
+  .previous {
+    margin-top: clamp(3rem, 8vw, 5rem);
+  }
+  .all {
+    margin: 0.75rem 0 0;
+  }
+  .all a {
+    display: inline-block;
+    padding-block: 0.5rem;
+  }
+</style>

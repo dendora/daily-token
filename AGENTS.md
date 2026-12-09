@@ -18,11 +18,12 @@ Cloudflare Workers Builds (connected to this repo in Cloudflare; no GitHub Actio
 
 ## Content rule
 
-Content changes arrive as PRs, one file per day and language: `src/content/daily/hu/YYYY-MM-DD.md` (source) and `src/content/daily/en/YYYY-MM-DD.md`. A content PR touches only that day's files unless it changes the site itself.
+Content changes arrive as PRs, one file per day and language: `src/content/daily/hu/YYYY-MM-DD.md` (source) and `src/content/daily/en/YYYY-MM-DD.md`. A content PR touches only that day's files unless it changes the site itself. The brief for the writer and the frontmatter format are in `docs/DAILY.md`; the schema (and the hu/en pair checks that fail the build) is `src/lib/days.ts`. Test fixtures live in `test/fixtures/`, never in `src/content/`.
 
 ## Checks
 
 ```sh
 npm ci && npm run build
+npx vitest run
 npx wrangler deploy --dry-run
 ```
