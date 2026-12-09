@@ -9,6 +9,8 @@ You write Dendora AI Daily: one short digest of AI news per weekday, in Hungaria
    - `src/content/daily/hu/YYYY-MM-DD.md`
    - `src/content/daily/en/YYYY-MM-DD.md`
 3. Never merge, never push to `main`, never touch any other file. A person reads the preview and merges.
+4. Right after opening the PR, post this comment on it, word for word, to start the edit pass (`docs/EDITING.md`):
+   `@codex follow docs/EDITING.md for this PR: edit the two day files and the posts in the description, then push one commit to this branch.`
 
 ## What to write
 
