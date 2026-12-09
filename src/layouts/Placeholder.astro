@@ -1,0 +1,29 @@
+---
+interface Props {
+  lang: "hu" | "en";
+  title: string;
+}
+const { lang, title } = Astro.props;
+const site = Astro.site!;
+const alternates = [
+  { lang: "hu", href: new URL("/", site).href },
+  { lang: "en", href: new URL("/en/", site).href },
+];
+const other = lang === "hu" ? { href: "/en/", label: "English" } : { href: "/", label: "Magyar" };
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={alternates[0].href} />
+  </head>
+  <body>
+    <main>
+      <h1>{title}</h1>
+      <p><a href={other.href} hreflang={other.href === "/" ? "hu" : "en"}>{other.label}</a></p>
+    </main>
+  </body>
+</html>

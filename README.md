@@ -1,10 +1,14 @@
-# Dendora AI Napi
+# Dendora AI Daily
 
-Daily AI news in Hungarian at https://ai.dendora.hu.
+A daily digest of AI news, in Hungarian first and in English too: https://ai.dendora.hu (Hungarian, "Dendora AI Napi") and https://ai.dendora.hu/en/ (English).
+
+The site is a placeholder for now; the content site arrives in later PRs.
 
 ## Stack
 
-Astro static site, served by the Cloudflare Worker `ai-daily` (static assets, custom domain `ai.dendora.hu`). Off production (workers.dev, preview URLs) every response carries `X-Robots-Tag: noindex`.
+- [Astro](https://astro.build) static site, Node LTS (see `.nvmrc`), i18n with Hungarian as the default locale at `/` and English under `/en/`.
+- Served by the Cloudflare Worker `ai-daily` with static assets, custom domain `ai.dendora.hu`.
+- Off production (workers.dev, preview URLs) every response carries `X-Robots-Tag: noindex`.
 
 ## Develop
 
@@ -17,10 +21,18 @@ npm run preview    # the built site through the Worker (wrangler dev)
 
 ## Deploy and previews
 
-- Merge to `main` deploys production (GitHub Actions, `wrangler deploy`).
-- Every PR from a branch of this repo gets a preview at `https://pr-<N>-ai-daily.<subdomain>.workers.dev`, posted as one sticky PR comment and updated on each push. A failed build fails the check.
-- Repo secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+Cloudflare Workers Builds builds the repo; nothing runs in GitHub Actions and there are no repo secrets.
+
+- Merge to `main` deploys production (`wrangler deploy`).
+- Every other branch gets a preview at `https://<branch>-ai-daily.<subdomain>.workers.dev` (`wrangler versions upload`). Cloudflare's GitHub app posts the link on the PR and reports the build as a check, so a failed build is visible before merge.
 
 ## Content
 
-Content changes arrive as PRs, one file per day: `src/content/daily/YYYY-MM-DD.md`.
+Content changes arrive as PRs, one file per day and language:
+
+```
+src/content/daily/hu/YYYY-MM-DD.md   # Hungarian (default)
+src/content/daily/en/YYYY-MM-DD.md   # English
+```
+
+The Hungarian file is the source; the English one carries the same day.

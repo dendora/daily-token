@@ -1,24 +1,24 @@
 # ai-daily
 
-Dendora AI Napi: a daily Hungarian AI news site at https://ai.dendora.hu.
+Dendora AI Daily: a daily AI news site, Hungarian by default at https://ai.dendora.hu ("Dendora AI Napi"), English at https://ai.dendora.hu/en/. Repo docs, code and commits are in English.
 
 ## Stack
 
-- Astro (static output in `./dist`), Node LTS (`.nvmrc`).
+- Astro (static output in `./dist`), Node LTS (`.nvmrc`). i18n in `astro.config.mjs`: `hu` is the default locale without a prefix, `en` lives under `/en/`. Every page exists in both languages and links its counterpart with `hreflang`.
 - Cloudflare Worker `ai-daily` with static assets (`wrangler.jsonc`). `worker/index.ts` runs first on every request and adds `X-Robots-Tag: noindex` on every host except `ai.dendora.hu`, so workers.dev and preview URLs stay out of search engines.
 - `ai.dendora.hu` is a Worker custom domain: Cloudflare owns its DNS record, don't edit it by hand.
 
 ## Deploy and previews
 
-`.github/workflows/deploy.yml`, repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`:
+Cloudflare Workers Builds (connected to this repo in Cloudflare; no GitHub Actions, no repo secrets):
 
-- Push to `main`: `npm ci`, `npm run build`, `wrangler deploy` to production.
-- Pull request from a branch of this repo: build, then `wrangler versions upload --preview-alias pr-<N>`. One sticky PR comment holds the preview URL `https://pr-<N>-ai-daily.<subdomain>.workers.dev`. A failed build fails the check.
+- `main`: `npm ci`, `npm run build`, `npx wrangler deploy` to production.
+- Any other branch: same build, then `npx wrangler versions upload`, which gives the branch a preview URL `https://<branch>-ai-daily.<subdomain>.workers.dev`. Cloudflare's GitHub app posts it on the PR and reports the build as a check, so a failed build is red before merge.
 - Never push to `main` directly; everything arrives as a PR.
 
 ## Content rule
 
-Content changes arrive as PRs, one file per day: `src/content/daily/YYYY-MM-DD.md`. A content PR touches only that day's file unless it changes the site itself.
+Content changes arrive as PRs, one file per day and language: `src/content/daily/hu/YYYY-MM-DD.md` (source) and `src/content/daily/en/YYYY-MM-DD.md`. A content PR touches only that day's files unless it changes the site itself.
 
 ## Checks
 
