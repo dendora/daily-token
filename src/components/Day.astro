@@ -7,7 +7,8 @@ interface Props {
 }
 const { day } = Astro.props;
 const lang = day.lang;
-const source = lang === "hu" ? "Forrás:" : "Source:";
+const sourceLabel = (n: number) =>
+  lang === "hu" ? (n > 1 ? "Források:" : "Forrás:") : n > 1 ? "Sources:" : "Source:";
 const t = (s: string) => typo(s, lang);
 ---
 <article class="day">
@@ -19,7 +20,7 @@ const t = (s: string) => typo(s, lang);
       <h2>{t(item.title)}</h2>
       <p>{t(item.body)}</p>
       <p class="sources">
-        {source}{" "}
+        {sourceLabel(item.sources.length)}{" "}
         {item.sources.map((s, n) => (
           <>{n > 0 && ", "}<a href={s.url} rel="noopener">{s.name}</a></>
         ))}
