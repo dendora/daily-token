@@ -1,0 +1,16 @@
+{
+  "name": "ai-daily",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=26" },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "astro": "^7.4.14",
+    "wrangler": "^4.172.1"
+  }
+}
