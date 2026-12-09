@@ -14,8 +14,12 @@ interface Props {
   content?: boolean;
   /** Same-language RSS feed, linked in the head. */
   rss?: string;
+  /** Open Graph type: "article" on day pages. */
+  ogType?: "website" | "article";
 }
-const { lang, title, description, alt = { hu: paths.home("hu"), en: paths.home("en") }, alternates: withAlternates = true, content = false, rss } = Astro.props;
+const { lang, title, description, alt = { hu: paths.home("hu"), en: paths.home("en") }, alternates: withAlternates = true, content = false, rss, ogType = "website" } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site!).href;
+const ogImage = new URL(`/og-${lang}.png`, Astro.site!).href;
 const site = Astro.site!;
 const alternates = [
   { lang: "hu", href: new URL(alt.hu, site).href },
@@ -50,6 +54,18 @@ const languages = [
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f9fafb" />
+    {withAlternates && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={lang === "hu" ? "Dendora AI Napi" : "Dendora AI Daily"} />
+    <meta property="og:locale" content={lang === "hu" ? "hu_HU" : "en_GB"} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={lang === "hu" ? "AI Napi, a Dendora projektje" : "AI Daily, a Dendora project"} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin />

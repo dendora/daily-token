@@ -9,7 +9,7 @@ Until the first day is published, `/` and `/en/` show a coming-soon page; from t
 - [Astro](https://astro.build) static site, Node LTS (see `.nvmrc`), i18n with Hungarian as the default locale at `/` and English under `/en/`.
 - Served by the Cloudflare Worker `ai-daily` with static assets, custom domain `ai.dendora.hu`.
 - Off production (workers.dev, preview URLs) every response carries `X-Robots-Tag: noindex`.
-- Brand assets copied from the dendora.hu site: self-hosted Inter and Instrument Serif in `public/fonts/` (both under the SIL Open Font License; Instrument Serif's licence text is `public/fonts/InstrumentSerif-OFL.txt`), the D mark in `src/assets/dendora-d.svg`, the icons in `public/`.
+- Brand assets copied from the dendora.hu site: self-hosted Inter and Instrument Serif in `public/fonts/` (both under the SIL Open Font License; Instrument Serif's licence text is `public/fonts/InstrumentSerif-OFL.txt`), the D mark in `src/assets/dendora-d.svg`, the icons in `public/`. Share images `public/og-hu.png` and `public/og-en.png` come from `scripts/og-image.sh` (headless Chrome); rerun it after a brand change.
 
 ## Develop
 

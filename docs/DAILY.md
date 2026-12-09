@@ -12,12 +12,32 @@ You write Dendora AI Daily: one short digest of AI news per weekday, in Hungaria
 
 ## What to write
 
-- Global AI news, plus Hungarian AI news when there is something worth reading. Only from the last 24 hours (on Monday: since Friday).
-- 3 to 8 items. Every item has at least one source link you actually opened. Primary sources first (the company's or paper's own page), press second.
+- Hunt on X first: what AI labs, researchers and builders are posting and discussing, then confirm each story at its origin. Global AI news, plus Hungarian AI news when there is something worth reading. Only from the last 24 hours (on Monday: since Friday).
+- 3 to 8 items. Every item has at least one source link you actually opened. Primary sources first (the company's or paper's own page, or the original X post from the company or author), press second. No links to reposts or commentary threads.
 - Neutral tone. No hype, no speculation, no "revolutionary". If the source does not say it, you do not say it.
 - Hungarian is the source text; English says the same thing, item for item. Use Hungarian „…” quotes in the Hungarian file.
 - Do not repeat a story that appeared in the files of the last 7 days.
 - Plain text only. No markdown, no HTML, no emoji in any field.
+
+## Posts for X and Facebook (PR description, not in the files)
+
+Put these at the top of the PR description, ready to copy:
+
+```
+X (hu):
+<post>
+
+X (en):
+<post>
+
+Facebook (hu):
+<post>
+```
+
+- X posts: at most 280 characters including the link, one hook line about the day's strongest story, plain and catchy, at most 2 hashtags, at most 1 emoji, no clickbait that the page doesn't deliver.
+- Facebook post: 2 to 4 short lines, the strongest 2 or 3 stories, then the link.
+- Link: `https://ai.dendora.hu/YYYY-MM-DD/` (hu) or `https://ai.dendora.hu/en/YYYY-MM-DD/` (en). It works once the PR is merged.
+- Same honesty rules as the page: only what the sources say.
 
 ## File format
 
