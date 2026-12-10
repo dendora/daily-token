@@ -10,7 +10,7 @@ interface Props {
   alt?: { hu: string; en: string };
   /** false on pages that exist once for both languages (404). */
   alternates?: boolean;
-  /** Show the "AI Napi" wordmark under the masthead and the AI note in the footer (content pages). */
+  /** Show the "Napi Token" wordmark under the masthead and the AI note in the footer (content pages). */
   content?: boolean;
   /** Same-language RSS feed, linked in the head. */
   rss?: string;
@@ -31,13 +31,13 @@ const alternates = [
 
 const copy = {
   hu: {
-    name: "AI Napi",
+    name: "Napi Token",
     maker: "A Dendora projektje",
     langNav: "Nyelv",
     ai: "Az összefoglalókat mesterséges intelligencia írja a hivatkozott források alapján; megjelenés előtt ember ellenőrzi.",
   },
   en: {
-    name: "AI Daily",
+    name: "Daily Token",
     maker: "A Dendora project",
     langNav: "Language",
     ai: "Summaries are written by AI from the linked sources and reviewed by a person before publishing.",
@@ -59,7 +59,7 @@ const languages = [
     <meta name="theme-color" content="#f9fafb" />
     {withAlternates && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={lang === "hu" ? "Dendora AI Napi" : "Dendora AI Daily"} />
+    <meta property="og:site_name" content={lang === "hu" ? "Dendora Napi Token" : "Dendora Daily Token"} />
     <meta property="og:locale" content={lang === "hu" ? "hu_HU" : "en_GB"} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -67,7 +67,7 @@ const languages = [
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={lang === "hu" ? "AI Napi, a Dendora projektje" : "AI Daily, a Dendora project"} />
+    <meta property="og:image:alt" content={lang === "hu" ? "Napi Token, a Dendora projektje" : "Daily Token, a Dendora project"} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png" />

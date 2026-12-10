@@ -34,7 +34,7 @@ function titleSize(title: string): number {
 }
 
 export async function ogPng(day: DayData): Promise<Buffer> {
-  const name = day.lang === "hu" ? "Dendora · AI Napi" : "Dendora · AI Daily";
+  const name = day.lang === "hu" ? "Dendora · Napi Token" : "Dendora · Daily Token";
   const mark = logo.replace("currentColor", COVER.accent);
   const stripHeight = 130;
   const tree = {

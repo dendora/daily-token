@@ -1,12 +1,12 @@
 # ai-daily
 
-Dendora AI Daily: a daily AI news site, Hungarian by default at https://ai.dendora.hu ("Dendora AI Napi"), English at https://ai.dendora.hu/en/. Repo docs, code and commits are in English.
+Dendora Daily Token: a daily AI news site, Hungarian by default at https://token.dendora.hu ("Dendora Napi Token"), English at https://token.dendora.hu/en/. Repo docs, code and commits are in English.
 
 ## Stack
 
 - Astro (static output in `./dist`), Node LTS (`.nvmrc`). i18n in `astro.config.mjs`: `hu` is the default locale without a prefix, `en` lives under `/en/`. Every page exists in both languages and links its counterpart with `hreflang`.
-- Cloudflare Worker `ai-daily` with static assets (`wrangler.jsonc`). `worker/index.ts` runs first on every request and adds `X-Robots-Tag: noindex` on every host except `ai.dendora.hu`, so workers.dev and preview URLs stay out of search engines.
-- `ai.dendora.hu` is a Worker custom domain: Cloudflare owns its DNS record, don't edit it by hand.
+- Cloudflare Worker `ai-daily` with static assets (`wrangler.jsonc`). `worker/index.ts` runs first on every request and adds `X-Robots-Tag: noindex` on every host except `token.dendora.hu`, so workers.dev and preview URLs stay out of search engines.
+- `token.dendora.hu` is a Worker custom domain: Cloudflare owns its DNS record, don't edit it by hand.
 
 ## Deploy and previews
 

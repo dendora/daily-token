@@ -1,4 +1,4 @@
-// Renders the AI Napi favicons from the site's own font: public/favicon.svg,
+// Renders the Napi Token favicons from the site's own font: public/favicon.svg,
 // public/favicon.png (96 px) and public/apple-touch-icon.png (180 px).
 // Run: node scripts/favicon.mjs
 import { readFileSync, writeFileSync } from "node:fs";

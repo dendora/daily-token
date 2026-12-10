@@ -4,7 +4,7 @@ interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 
-const PRODUCTION_HOST = "ai.dendora.hu";
+const PRODUCTION_HOST = "token.dendora.hu";
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {

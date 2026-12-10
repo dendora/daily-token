@@ -26,5 +26,5 @@ HTML
     --screenshot="$root/public/og-$1.png" "file://$tmp/$1.html" 2>/dev/null
 }
 
-render hu "AI Napi" "A mesterséges intelligencia hírei, minden hétköznap"
-render en "AI Daily" "AI news, every weekday"
+render hu "Napi Token" "A mesterséges intelligencia hírei, minden hétköznap"
+render en "Daily Token" "AI news, every weekday"

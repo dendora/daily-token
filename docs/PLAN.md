@@ -50,7 +50,7 @@ Every page links its counterpart with `hreflang` (keep `Placeholder.astro`'s alt
 ### Design
 
 Same family as the coming-soon page (`src/layouts/Placeholder.astro` styles move into `Base.astro`): paper `#f9fafb`, ink `#111827`, ink-soft `#4b5563`, accent `#0f766e`, Instrument Serif display, Inter body. Load `dendora-design` before building.
-- Masthead: D mark + "Dendora", "AI Napi"/"AI Daily" wordmark in Instrument Serif (smaller than on the coming-soon page, still the largest thing), language switch.
+- Masthead: D mark + "Dendora", "Napi Token"/"Daily Token" wordmark in Instrument Serif (smaller than on the coming-soon page, still the largest thing), language switch.
 - Day page: long date in the page language ("2026. december 10., csütörtök" / "Thursday, 10 December 2026", `Intl.DateTimeFormat`, timezone `Europe/Budapest`), the day's title as h1, items as h2 + paragraph + sources line ("Forrás:" / "Source:", source names as links; external links say where they go via the name). No numbering, no cards, no icons. Prose max width ~40rem.
 - Previous/next day links at the bottom.
 - Hungarian typography: nbsp after one-letter words applied at render by `src/lib/typo.ts` (pure function over plain text fields), unit-tested.
@@ -108,7 +108,7 @@ Goal: the day page stops looking like a plain document, without inventing data o
 
 ### Per-day share image
 
-- `/og/YYYY-MM-DD-hu.png` and `/og/YYYY-MM-DD-en.png` (1200×630), built at build time with `satori` + `@resvg/resvg-js` in an Astro endpoint. Layout: D mark + "Dendora · AI Napi" small at top, long date, the day's title in Instrument Serif (max 3 lines, shrink to fit), the cover as a strip along the bottom (embedded as an SVG data URI).
+- `/og/YYYY-MM-DD-hu.png` and `/og/YYYY-MM-DD-en.png` (1200×630), built at build time with `satori` + `@resvg/resvg-js` in an Astro endpoint. Layout: D mark + "Dendora · Napi Token" small at top, long date, the day's title in Instrument Serif (max 3 lines, shrink to fit), the cover as a strip along the bottom (embedded as an SVG data URI).
 - Fonts for satori must be TTF/OTF: commit `src/assets/fonts/InstrumentSerif-Regular.ttf` (from the google/fonts repo, OFL) and `Inter-Regular.ttf`/`Inter-Bold.ttf` (copy from the dendora.hu repo `public/fonts/`).
 - Day pages use it as `og:image`; other pages keep `/og-hu.png` / `/og-en.png`.
 

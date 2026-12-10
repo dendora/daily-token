@@ -15,7 +15,7 @@ const index = days.findIndex((d) => d.date === date);
 const day = days[index];
 const newer = days[index - 1];
 const older = days[index + 1];
-const name = lang === "hu" ? "Dendora AI Napi" : "Dendora AI Daily";
+const name = lang === "hu" ? "Dendora Napi Token" : "Dendora Daily Token";
 const t = lang === "hu"
   ? { older: "Előző nap", newer: "Következő nap", nav: "Másik nap" }
   : { older: "Previous day", newer: "Next day", nav: "Other days" };

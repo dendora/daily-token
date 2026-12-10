@@ -11,9 +11,9 @@ const { lang } = Astro.props;
 const days = await getDays(lang);
 const months = [...Map.groupBy(days, (d) => d.date.slice(0, 7)).values()];
 const t = lang === "hu"
-  ? { title: "Archívum", empty: "Még nincs megjelent nap.", description: "A Dendora AI Napi összes napi összefoglalója, a legfrissebbtől." }
-  : { title: "Archive", empty: "No days published yet.", description: "Every Dendora AI Daily digest, newest first." };
-const name = lang === "hu" ? "Dendora AI Napi" : "Dendora AI Daily";
+  ? { title: "Archívum", empty: "Még nincs megjelent nap.", description: "A Dendora Napi Token összes napi összefoglalója, a legfrissebbtől." }
+  : { title: "Archive", empty: "No days published yet.", description: "Every Dendora Daily Token digest, newest first." };
+const name = lang === "hu" ? "Dendora Napi Token" : "Dendora Daily Token";
 ---
 <Base
   lang={lang}

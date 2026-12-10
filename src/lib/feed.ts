@@ -5,7 +5,7 @@ import { paths, type Lang } from "./days";
 export async function feed(lang: Lang, site: URL) {
   const days = (await getDays(lang)).slice(0, 30);
   return rss({
-    title: lang === "hu" ? "Dendora AI Napi" : "Dendora AI Daily",
+    title: lang === "hu" ? "Dendora Napi Token" : "Dendora Daily Token",
     description:
       lang === "hu"
         ? "Naponta egy rövid összefoglaló arról, ami a mesterséges intelligenciában történt."

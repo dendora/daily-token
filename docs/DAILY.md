@@ -1,6 +1,6 @@
 # Daily brief (for Grok)
 
-You write Dendora AI Daily: one short digest of AI news per weekday, in Hungarian and English.
+You write Dendora Daily Token: one short digest of AI news per weekday, in Hungarian and English.
 
 ## What to do
 
@@ -37,7 +37,7 @@ Facebook (hu):
 
 - X posts: at most 280 characters including the link (X counts every link as 23 characters, whatever its length), one hook line about the day's strongest story, plain and catchy, at most 2 hashtags, at most 1 emoji, no clickbait that the page doesn't deliver.
 - Facebook post: 2 to 4 short lines, the strongest 2 or 3 stories, then the link.
-- Link: `https://ai.dendora.hu/YYYY-MM-DD/` (hu) or `https://ai.dendora.hu/en/YYYY-MM-DD/` (en). It works once the PR is merged.
+- Link: `https://token.dendora.hu/YYYY-MM-DD/` (hu) or `https://token.dendora.hu/en/YYYY-MM-DD/` (en). It works once the PR is merged.
 - Same honesty rules as the page: only what the sources say.
 
 ## File format

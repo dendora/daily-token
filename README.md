@@ -1,6 +1,6 @@
-# Dendora AI Daily
+# Dendora Daily Token
 
-A daily digest of AI news, in Hungarian first and in English too: https://ai.dendora.hu (Hungarian, "Dendora AI Napi") and https://ai.dendora.hu/en/ (English).
+A daily digest of AI news, in Hungarian first and in English too: https://token.dendora.hu (Hungarian, "Dendora Napi Token") and https://token.dendora.hu/en/ (English).
 
 Each day page has a generated cover and a per-day share image (`/og/YYYY-MM-DD-<lang>.png`, built with satori and resvg from the day's own file; fonts in `src/assets/fonts/`: Instrument Serif and Inter, both SIL OFL).
 
@@ -9,9 +9,9 @@ Until the first day is published, `/` and `/en/` show a coming-soon page; from t
 ## Stack
 
 - [Astro](https://astro.build) static site, Node LTS (see `.nvmrc`), i18n with Hungarian as the default locale at `/` and English under `/en/`.
-- Served by the Cloudflare Worker `ai-daily` with static assets, custom domain `ai.dendora.hu`.
+- Served by the Cloudflare Worker `ai-daily` with static assets, custom domain `token.dendora.hu`.
 - Off production (workers.dev, preview URLs) every response carries `X-Robots-Tag: noindex`.
-- Brand assets copied from the dendora.hu site: self-hosted Inter and Instrument Serif in `public/fonts/` (both under the SIL Open Font License; Instrument Serif's licence text is `public/fonts/InstrumentSerif-OFL.txt`), the D mark in `src/assets/dendora-d.svg`. The AI Napi favicons (`public/favicon.svg`, `favicon.png`, `apple-touch-icon.png`) are its own mark, not the Dendora D: rebuild them with `node scripts/favicon.mjs`. Share images `public/og-hu.png` and `public/og-en.png` come from `scripts/og-image.sh` (headless Chrome); rerun it after a brand change.
+- Brand assets copied from the dendora.hu site: self-hosted Inter and Instrument Serif in `public/fonts/` (both under the SIL Open Font License; Instrument Serif's licence text is `public/fonts/InstrumentSerif-OFL.txt`), the D mark in `src/assets/dendora-d.svg`. The Napi Token favicons (`public/favicon.svg`, `favicon.png`, `apple-touch-icon.png`) are its own mark, not the Dendora D: rebuild them with `node scripts/favicon.mjs`. Share images `public/og-hu.png` and `public/og-en.png` come from `scripts/og-image.sh` (headless Chrome); rerun it after a brand change.
 
 ## Develop
 
