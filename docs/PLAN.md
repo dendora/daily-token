@@ -121,3 +121,57 @@ Goal: the day page stops looking like a plain document, without inventing data o
 
 - Build, tests (new: `cover.ts` is deterministic and differs per date; OG endpoint returns a 1200×630 PNG), dry-run deploy pass.
 - Screenshots 360 px and 1440 px, hu and en, of the home and a day page, using the real day files from branch `daily/2026-12-09` copied in locally and not committed. One OG image per language viewed. No horizontal scroll, WCAG AA, visible focus, reduced motion respected.
+
+## Part D: "token stream" revamp (2026-12-10)
+
+Goal: a modern end-of-2026 AI/tech look, approved by the user. Everything visual is still generated from the day's own file; no invented data, no client framework, no Tailwind.
+
+### Theme
+
+- `src/styles/` not needed: tokens stay in `Base.astro` global CSS, written with `light-dark()` and `color-scheme: light dark`.
+- Dark: bg `#0a0b0d`, surface `#15171a`, ink `#e7e9ec`, ink-soft `#9aa1ab`, accent `#2dd4bf`. Light: bg `#fafaf9`, surface `#f0f0ee`, ink `#0a0b0d`, ink-soft `#52565c`, accent `#0f766e`. Every text/background pair AA (check ink-soft on surface too).
+- Follows `prefers-color-scheme`. Header button (Lucide sun/moon inline SVG, `aria-pressed`, label "Sötét téma"/"Dark theme") flips the effective theme and stores `localStorage.theme = "light" | "dark"`. A tiny inline script in `<head>` (before CSS paints) sets `document.documentElement.dataset.theme` from storage, so no flash; `html[data-theme=light|dark]` sets `color-scheme`. Two `theme-color` metas with `media`.
+
+### Type
+
+- Geist (variable woff2, latin + latin-ext from `@fontsource-variable/geist`, copied into `public/fonts/`) for everything; Geist Mono (same source) only for machine details: story numbers `01`, source domains, dates in lists, the counter. Licence text `public/fonts/Geist-OFL.txt`. Preload only the latin Geist file.
+- Remove Instrument Serif and Inter (woff2, TTF, licence, preloads, `@font-face`). Satori TTFs in `src/assets/fonts/`: `Geist-Regular.ttf`, `Geist-Bold.ttf`, `GeistMono-Regular.ttf` (static TTFs from github.com/vercel/geist-font `fonts/*/ttf/`; satori can't read variable fonts).
+- Scale (about six tokens): display h1 `clamp(2.5rem, 1.25rem + 4.5vw, 5.25rem)` 700, `letter-spacing: -0.045em`, `line-height: 1`; h2 story `1.375rem`/600; lead `1.1875rem`; body `1.0625rem`; small `0.875rem`; mono `0.8125rem`. Nothing under 13px. `text-wrap: balance` on headings, `pretty` on paragraphs, `tabular-nums` on the counter.
+
+### Token stream (signature)
+
+- `src/lib/tokens.ts`: `tokenize(text): string[]` and `countTokens(day): number` using `gpt-tokenizer` (o200k_base, the tokenizer of OpenAI's current models) at build time only. The count is the day's visible text: title + summary + every item title and body (not URLs, not source names). Doc comment says exactly this.
+- Day header: long date (as now), then the h1. The h1 holds the full title once for assistive tech (`<span class="visually-hidden">`) plus an `aria-hidden` copy split into real tokens (`<span style="--i:n">` per token, after `typo()`), revealed by CSS only: each token fades in with `animation-delay: calc(var(--i) * 45ms)`, total capped (delay step shrinks for long titles: `step = min(45, 1400 / tokens)` ms, computed at build), then a block caret in accent blinks 3 times and disappears. No JS needed.
+- Counter in mono next to/below the h1: `7 hír · 1 243 token` / `7 stories · 1,243 tokens` (`Intl.NumberFormat`, hu grouping uses nbsp).
+- `prefers-reduced-motion: reduce`: no animation, no caret, text shown at once.
+
+### Grid field (replaces the wave cover)
+
+- `src/lib/cover.ts` → `fieldSvg(day, { cols, rows, cell, gap, colors? })`: deterministic per date. One band of rows per item (rows split evenly). In an item's band the share of lit cells equals that item's token count over the largest item's (min 15%); which cells light up is seeded by date + the item's first source domain (keep the existing `hash`). Cell opacity from 3 steps (0.25, 0.55, 1). Default colors `currentColor` (page sets `color: var(--accent)`), explicit hex for satori. `aria-hidden`.
+- Page: full-bleed band under the day header, ~`clamp(6rem, 16vh, 11rem)` high, square cells. Load motion: cells appear column by column left to right (`--c` per cell, `animation-delay: calc(var(--c) * 12ms)`), once; static under reduced motion. Keep the SVG small: rects of unlit cells are omitted, the faint grid is a `<pattern>`.
+- Archive/home lists: the same field as a ~120×40 thumbnail.
+- Update `test/cover.test.ts` (deterministic, differs per date, lit share follows token count); add `test/tokens.test.ts`.
+
+### Layout
+
+- Masthead: T tile mark (same as favicon) + "Napi Token"/"Daily Token" in Geist 700, links home; right: language switch (Magyar/English, current one marked) and the theme button. The big serif wordmark row goes. Footer: D mark + "A Dendora projektje" link to https://dendora.hu, AI note.
+- Day: header (date, h1 stream, summary, counter), grid band, then stories. Story: mono number `01` in accent, h2, body, source chips (mono, `openai.com` from the URL host without `www.`, link to the URL, `title` = source name; surface-coloured pill, accent on hover/focus). First story not styled differently beyond the number.
+- Desktop ≥ 64rem: sticky story index on the left (mono numbers + titles, links to `#hir-n`/`#item-n`), stories right, max ~42rem. Phone: `<details>` at the top of the stories, summary `7 hír`/`7 stories` (mono), open shows the same numbered list; collapsed by default. Phone header: date and counter on one mono line above the h1, h1 sized so a 90-character title fits ~5 lines at 360 px.
+- Previous/next day pager and "previous days" list as now, restyled; archive grouped by month with mono dates and field thumbs.
+- Zero days: coming-soon page in the new style (same copy: name huge in Geist, lead, "Hamarosan indul."), no field (no data). 404 restyled, bilingual as now.
+
+### Brand images
+
+- `scripts/favicon.mjs`: "T" in Geist Bold, `#0a0b0d` on a `#2dd4bf` tile (`rx` ≈ 22%), writes favicon.svg, favicon.png (96), apple-touch-icon.png (180, square).
+- `scripts/og-image.sh`: static `og-hu.png`/`og-en.png` in the dark theme: T mark + name, tagline, a decorative grid field (fixed seed, e.g. the literal string "napi-token"), Geist fonts.
+- `src/lib/og.ts`: per-day dark card: T mark + "Napi Token"/"Daily Token", long date + counter in Geist Mono, title in Geist Bold (shrink to fit 3 lines), the day's field as the bottom strip.
+
+### Must not change
+
+Schema and validation, routes, archive, RSS, sitemap, hreflang, canonical, 404, AI note in the footer, `typo()` on every content text, the noindex Worker, the zero-day state.
+
+### Acceptance
+
+- `npm ci && npm run build && npx vitest run && npx wrangler deploy --dry-run` pass.
+- Screenshots at 360 and 1440, hu and en, light and dark: home, day page, archive; both OG images and the favicon viewed.
+- Taste Skill `inspect.mjs` on a production build (`npx wrangler dev` or `astro preview`): no FAIL except `--allow mono,index-numbers` (approved brand choices). No horizontal scroll 320–1920, visible focus on every control, reduced motion static, no theme flash on reload with a stored choice.
