@@ -5,7 +5,7 @@ import { Resvg } from "@resvg/resvg-js";
 import { fieldSize, fieldSvg } from "./cover";
 import { longDate, type DayData } from "./days";
 import { counterLabel } from "./tokens";
-import { typo } from "./typo";
+import { typo, WORD_JOINER } from "./typo";
 
 export const OG = { width: 1200, height: 630 } as const;
 /** Dark theme tokens, as in the site's CSS. */
@@ -49,7 +49,7 @@ export const tile = (size: number) => ({
   },
 });
 
-const strip = { cols: 75, rowsPerItem: 1, cell: 14, gap: 2 } as const;
+const strip = { cols: 100, rowsPerItem: 1, cell: 10, gap: 2 } as const;
 
 export async function ogPng(day: DayData): Promise<Buffer> {
   const name = day.lang === "hu" ? "Napi Token" : "Daily Token";
@@ -83,7 +83,7 @@ export async function ogPng(day: DayData): Promise<Buffer> {
                 type: "div",
                 props: {
                   style: { marginTop: 18, fontWeight: 700, fontSize: titleSize(day.title), lineHeight: 1.05, letterSpacing: -titleSize(day.title) * 0.03, lineClamp: 3 },
-                  children: typo(day.title, day.lang),
+                  children: typo(day.title, day.lang).replaceAll(WORD_JOINER, ""),
                 },
               },
             ],

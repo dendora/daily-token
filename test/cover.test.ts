@@ -33,7 +33,7 @@ describe("fieldSvg", () => {
     const lengths = barLengths(day, field.cols);
     day.items.forEach((_, i) => {
       const cols = [...svg.matchAll(/<rect x="(\d+)" y="(\d+)"[^>]*--c:/g)]
-        .filter((m) => Math.floor(Number(m[2]) / pitch / field.rowsPerItem) === i)
+        .filter((m) => Math.floor(Number(m[2]) / pitch / (field.rowsPerItem + 1)) === i)
         .map((m) => Number(m[1]) / pitch);
       expect(Math.max(...cols)).toBeLessThan(lengths[i]);
       // the solid head is always there

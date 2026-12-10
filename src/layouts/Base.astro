@@ -34,6 +34,7 @@ const copy = {
     maker: "A Dendora projektje",
     langNav: "Nyelv",
     theme: "Sötét téma",
+    archive: "Archívum",
     ai: "Az összefoglalókat mesterséges intelligencia írja a hivatkozott források alapján; megjelenés előtt ember ellenőrzi.",
   },
   en: {
@@ -41,6 +42,7 @@ const copy = {
     maker: "A Dendora project",
     langNav: "Language",
     theme: "Dark theme",
+    archive: "Archive",
     ai: "Summaries are written by AI from the linked sources and reviewed by a person before publishing.",
   },
 }[lang];
@@ -120,6 +122,7 @@ const languages = [
         <span class="mark" aria-hidden="true" set:html={logo} />
         {copy.maker}
       </a>
+      {content && <a class="footlink" href={paths.archive(lang)}>{copy.archive}</a>}
       {content && <p class="note">{copy.ai}</p>}
     </footer>
 
@@ -184,6 +187,7 @@ const languages = [
     color-scheme: light dark;
     --bg: light-dark(#fafaf9, #0a0b0d);
     --surface: light-dark(#f0f0ee, #15171a);
+    --surface-strong: light-dark(#e4e4e1, #262a30);
     --ink: light-dark(#0a0b0d, #e7e9ec);
     --ink-soft: light-dark(#52565c, #9aa1ab);
     --accent: light-dark(#0f766e, #2dd4bf);
@@ -343,7 +347,7 @@ const languages = [
   }
   .langs a[aria-current="page"] {
     color: var(--ink);
-    background: var(--surface);
+    background: var(--surface-strong);
     font-weight: 600;
   }
 
@@ -399,6 +403,15 @@ const languages = [
     color: var(--ink-soft);
     text-decoration: none;
   }
+  .footlink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--ink-soft);
+  }
+  .footlink:hover {
+    color: var(--ink);
+  }
   .maker:hover {
     color: var(--ink);
   }
@@ -412,7 +425,7 @@ const languages = [
   }
   .note {
     margin: 0;
-    max-width: 40rem;
+    max-width: 34rem;
     color: var(--ink-soft);
   }
 </style>

@@ -20,6 +20,14 @@ describe("typo (hu)", () => {
     expect(typo("ma a nap", "hu")).toBe(`ma a${nb}nap`);
   });
 
+  it("keeps a name and its suffix on one line, but lets compounds break", () => {
+    const wj = "\u2060";
+    expect(typo("A Google Claude-ot ad, a ChatGPT-ben és az OpenAI-t", "hu")).toBe(
+      `A${nb}Google Claude-${wj}ot ad, a${nb}ChatGPT-${wj}ben és az OpenAI-${wj}t`,
+    );
+    expect(typo("Gemini-ügynökben, MI-ügynökök, e-mail, GPT-5", "hu")).toBe("Gemini-ügynökben, MI-ügynökök, e-mail, GPT-5");
+  });
+
   it("does nothing for English", () => {
     expect(typo("a model and I", "en")).toBe("a model and I");
   });

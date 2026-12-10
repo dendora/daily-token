@@ -27,7 +27,7 @@ function domain(url: string): string {
 /** Shortest bar, as a share of the row: a short story still shows. */
 const MIN_SHARE = 0.15;
 /** The solid head of a bar; past it the bar dithers out to its end. */
-const SOLID = 0.6;
+const SOLID = 0.8;
 
 /**
  * Bar length per item, in cells: the item's token count over the largest
@@ -53,13 +53,15 @@ export interface FieldOptions {
 /** The field's size in SVG units. */
 export function fieldSize(day: Pick<DayData, "items">, { cols, rowsPerItem, cell, gap }: FieldOptions) {
   const pitch = cell + gap;
-  return { width: cols * pitch - gap, height: day.items.length * rowsPerItem * pitch - gap };
+  const rows = day.items.length * (rowsPerItem + 1) - 1;
+  return { width: cols * pitch - gap, height: rows * pitch - gap };
 }
 
 /**
  * The day's grid field: one dithered bar per item, top to bottom in story
  * order. A bar's length is the item's token count over the largest item's;
- * it is solid for its first 60% and then breaks up towards its end. Which
+ * it is solid for its first 80% and then breaks up towards its end. An empty
+ * row separates one story's bar from the next. Which
  * cells of the tail light up, and how bright, is seeded by the date and the
  * item's first source domain, so the same day always gives the same picture.
  * Unlit cells are left out (a faint <pattern> draws the grid); each lit cell
@@ -79,10 +81,10 @@ export function fieldSvg(day: Pick<DayData, "date" | "items">, options: FieldOpt
     const length = lengths[i];
     const solid = Math.floor(length * SOLID);
     for (let r = 0; r < rowsPerItem; r++) {
-      const row = i * rowsPerItem + r;
+      const row = i * (rowsPerItem + 1) + r;
       for (let col = 0; col < length; col++) {
-        // Tail: chance falls from 1 to 0.15 across the dithered part.
-        const chance = col < solid ? 1 : 1 - (0.85 * (col - solid + 1)) / (length - solid + 1);
+        // Tail: chance falls from 0.7 to 0.2 across the dithered part.
+        const chance = col < solid ? 1 : 0.7 - (0.5 * (col - solid)) / Math.max(1, length - solid);
         if (unit(`${seed}|${row}|${col}`) >= chance) continue;
         const opacity = col < solid ? 1 : unit(`${seed}|o|${row}|${col}`) < 0.5 ? 0.55 : 0.3;
         rects.push(`<rect x="${col * pitch}" y="${row * pitch}" width="${cell}" height="${cell}"${opacity === 1 ? "" : ` opacity="${opacity}"`} style="--c:${col}"/>`);
