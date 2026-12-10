@@ -1,0 +1,253 @@
+---
+import Base from "../layouts/Base.astro";
+import { getDays } from "../lib/content";
+import { paths, type Lang } from "../lib/days";
+import { countTokens } from "../lib/tokens";
+import { typo } from "../lib/typo";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const days = await getDays(lang);
+const t = (s: string) => typo(s, lang);
+
+// Real numbers from the published days of this language.
+const stories = days.reduce((n, d) => n + d.items.length, 0);
+const tokens = days.reduce((n, d) => n + countTokens(d), 0);
+const domains = new Set(days.flatMap((d) => d.items.flatMap((i) => i.sources.map((s) => new URL(s.url).hostname.replace(/^www\./, ""))))).size;
+const num = new Intl.NumberFormat(lang === "hu" ? "hu-HU" : "en-GB", { useGrouping: "always" });
+
+const copy = {
+  en: {
+    title: "How a day is made",
+    lead: "Every weekday morning two AI models and an automated build turn the day’s AI news into this page. A person steps in only when the pipeline stops a day.",
+    steps: [
+      { tag: "last 24 h", name: "Sources", text: "The last 24 hours of AI news: posts on X, lab blogs, papers, the press. Every story links at least one source that was actually opened, the original first." },
+      { tag: "grok", name: "Grok writes", text: "xAI’s Grok picks the stories, writes them in Hungarian and English, one file per language, and opens a pull request on GitHub." },
+      { tag: "gpt-6.2-sol", name: "GPT checks", text: "OpenAI’s GPT, through Codex, opens every source, cuts what the source doesn’t say, polishes both languages and decides: publish or hold." },
+      { tag: "build", name: "Build gate", text: "The site build rejects a malformed day: a missing language, an http link, mismatched sources, over-long fields. Build and tests must pass." },
+      { tag: "cloudflare", name: "Live", text: "Merged, built and deployed by Cloudflare to token.dendora.hu within minutes. A held day waits for a person." },
+    ],
+    stats: (d: number) => `${d} ${d === 1 ? "day" : "days"} · ${num.format(stories)} stories · ${num.format(tokens)} tokens · ${num.format(domains)} source domains so far`,
+    tokens: "Tokens are counted with the o200k_base tokenizer on the visible text of each day: titles, summary and story texts.",
+    meta: "How Dendora Daily Token is made: Grok writes, GPT checks every source, the build gates it, Cloudflare publishes.",
+    name: "Dendora Daily Token",
+  },
+  hu: {
+    title: "Így készül egy nap",
+    lead: "Minden hétköznap reggel két MI-modell és egy automatikus build készíti el a nap kiadását. Ember csak akkor nyúl hozzá, ha a folyamat megállít egy napot.",
+    steps: [
+      { tag: "utolsó 24 óra", name: "Források", text: "Az elmúlt 24 óra MI-hírei: X-posztok, a laborok blogjai, tanulmányok, sajtó. Minden hírhez legalább egy ténylegesen megnyitott forrás tartozik, elöl az eredeti." },
+      { tag: "grok", name: "A Grok megírja", text: "Az xAI Grok modellje kiválasztja a híreket, megírja őket magyarul és angolul, nyelvenként egy fájlba, és pull requestet nyit a GitHubon." },
+      { tag: "gpt-6.2-sol", name: "A GPT ellenőriz", text: "Az OpenAI GPT-modellje a Codexen keresztül megnyit minden forrást, kihúzza, amit a forrás nem mond, csiszol a két nyelven, majd dönt: mehet vagy megáll." },
+      { tag: "build", name: "Build-kapu", text: "Az oldal buildje elutasítja a hibás napot: hiányzó nyelv, http-link, eltérő források, túl hosszú mezők. A buildnek és a teszteknek át kell menniük." },
+      { tag: "cloudflare", name: "Élesben", text: "A Cloudflare perceken belül kiteszi a token.dendora.hu-ra. A megállított nap emberre vár." },
+    ],
+    stats: (d: number) => `eddig ${d} nap · ${num.format(stories)} hír · ${num.format(tokens)} token · ${num.format(domains)} forrásdomain`,
+    tokens: "A tokeneket az o200k_base tokenizálóval számoljuk minden nap látható szövegén: címek, összefoglaló, hírszövegek.",
+    meta: "Így készül a Dendora Napi Token: a Grok ír, a GPT minden forrást ellenőriz, a build kapuzza, a Cloudflare publikálja.",
+    name: "Dendora Napi Token",
+  },
+}[lang];
+---
+<Base
+  lang={lang}
+  title={`${copy.title} – ${copy.name}`}
+  description={copy.meta}
+  alt={{ hu: paths.how("hu"), en: paths.how("en") }}
+  content
+  rss={paths.rss(lang)}
+>
+  <main>
+    <h1>{t(copy.title)}</h1>
+    <p class="lead">{t(copy.lead)}</p>
+
+    <div class="pipeline">
+    <ol class="pipe">
+      {copy.steps.map((s, i) => (
+        <li style={`--n:${i}`}>
+          <span class="node" aria-hidden="true"><span class="num mono">{String(i + 1).padStart(2, "0")}</span></span>
+          <p class="tag mono">{s.tag}</p>
+          <h2>{t(s.name)}</h2>
+          <p class="text">{t(s.text)}</p>
+        </li>
+      ))}
+    </ol>
+    <span class="flow" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <span class="tok" style={`--k:${i}`} />)}</span>
+    </div>
+
+    {days.length > 0 && <p class="stats mono">{copy.stats(days.length)}</p>}
+    <p class="note">{t(copy.tokens)}</p>
+  </main>
+</Base>
+
+<style>
+  main {
+    padding-block: clamp(2rem, 6vw, 4rem);
+  }
+  h1 {
+    margin: 0;
+    max-width: 16ch;
+    font-size: clamp(2.5rem, 1.25rem + 4.5vw, 5.25rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .lead {
+    max-width: 40rem;
+    margin: 1.5rem 0 0;
+    font-size: 1.1875rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  /* The pipeline: phones read it top to bottom along a line on the left. */
+  .pipeline {
+    --line: 1.25rem;
+    position: relative;
+    margin: clamp(2.5rem, 7vw, 5rem) 0 0;
+  }
+  .pipe {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    margin: 0;
+    padding: 0 0 0 3.5rem;
+    list-style: none;
+  }
+  .pipe::before {
+    content: "";
+    position: absolute;
+    inset: var(--line) auto var(--line) calc(var(--line) - 1px);
+    width: 2px;
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .pipe li {
+    position: relative;
+  }
+  .node {
+    position: absolute;
+    top: 0;
+    left: -3.5rem;
+    display: grid;
+    place-items: center;
+    width: calc(var(--line) * 2);
+    height: calc(var(--line) * 2);
+    border-radius: 0.5rem;
+    background: var(--bg);
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    z-index: 1;
+  }
+  .num {
+    color: var(--accent);
+  }
+  .tag {
+    margin: 0.25rem 0 0;
+    color: var(--ink-soft);
+  }
+  h2 {
+    margin: 0.125rem 0 0.375rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .text {
+    max-width: 30rem;
+    margin: 0;
+  }
+
+  /* Tokens travelling down the line. */
+  .flow {
+    position: absolute;
+    inset: var(--line) auto var(--line) 0;
+    width: calc(var(--line) * 2);
+    pointer-events: none;
+  }
+  .tok {
+    position: absolute;
+    top: 0;
+    left: calc(var(--line) - 4px);
+    width: 8px;
+    height: 8px;
+    border-radius: 1px;
+    background: var(--accent);
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tok {
+      animation: down 6s linear infinite;
+      animation-delay: calc(var(--k) * -1s);
+    }
+    @keyframes down {
+      0% { top: 0; opacity: 0; }
+      8% { opacity: 1; }
+      92% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+  }
+
+  /* Desktop: one row, left to right. */
+  @media (min-width: 64rem) {
+    .pipe {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2rem;
+      padding: 3.5rem 0 0;
+    }
+    .pipe::before {
+      inset: calc(var(--line) - 1px) var(--line) auto var(--line);
+      width: auto;
+      height: 2px;
+    }
+    .node {
+      top: -3.5rem;
+      left: 0;
+    }
+    .flow {
+      inset: 0 var(--line) auto var(--line);
+      width: auto;
+      height: calc(var(--line) * 2);
+    }
+    .tok {
+      top: calc(var(--line) - 4px);
+      left: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .tok {
+        animation-name: across;
+      }
+      @keyframes across {
+        0% { left: 0; opacity: 0; }
+        8% { opacity: 1; }
+        92% { opacity: 1; }
+        100% { left: 100%; opacity: 0; }
+      }
+    }
+  }
+  /* Reduced motion: the tokens sit still along the line. */
+  @media (prefers-reduced-motion: reduce) {
+    .tok {
+      opacity: 1;
+      top: calc(var(--k) * 18%);
+    }
+    @media (min-width: 64rem) {
+      .tok {
+        top: calc(var(--line) - 4px);
+        left: calc(var(--k) * 18%);
+      }
+    }
+  }
+
+  .stats {
+    margin: clamp(2.5rem, 7vw, 4.5rem) 0 0;
+    color: var(--ink);
+  }
+  .note {
+    max-width: 40rem;
+    margin: 0.5rem 0 0;
+    font-size: var(--text-small);
+    color: var(--ink-soft);
+  }
+</style>

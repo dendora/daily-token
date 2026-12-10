@@ -186,3 +186,8 @@ Goal: reach other days from the top of the page, not only from the footer. Appro
 - Archive page: the same Timeline at the top, above the month lists. Footer archive link stays.
 - Touch targets ≥ 44 px; phones wrap the counter under the control row. Reduced motion: no panel animation.
 - Acceptance: build, tests (Timeline heights follow tokens, current day marked), screenshots 360/1440 hu/en light/dark with the panel open, keyboard path (Tab to the button, Enter, arrows, Esc returns focus), no horizontal scroll.
+
+## Part G: language swap and "How it works" (2026-12-10)
+
+- English is the default at `/`, Hungarian at `/hu/` (user's call). `worker/redirects.ts` 301s `/en/…` → `/…` and `/archivum/` → `/hu/archivum/`; old Hungarian day URLs now show the English day.
+- `/how-it-works/` and `/hu/hogyan-keszul/`: the publishing pipeline as five steps on one line with tokens flowing along it (horizontal from 64rem, vertical on phones, still under reduced motion), plus real counts from the published days. Linked from the footer of content pages. It also serves as the AI-generated-text disclosure now that no person reviews each day.

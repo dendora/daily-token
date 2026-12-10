@@ -111,4 +111,5 @@ export const paths = {
   day: (lang: Lang, date: string) => (lang === "en" ? `/${date}/` : `/hu/${date}/`),
   archive: (lang: Lang) => (lang === "en" ? "/archive/" : "/hu/archivum/"),
   rss: (lang: Lang) => (lang === "en" ? "/rss.xml" : "/hu/rss.xml"),
+  how: (lang: Lang) => (lang === "en" ? "/how-it-works/" : "/hu/hogyan-keszul/"),
 };

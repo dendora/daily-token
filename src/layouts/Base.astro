@@ -35,6 +35,7 @@ const copy = {
     langNav: "Nyelv",
     theme: { system: "Téma: a rendszer szerint", light: "Téma: világos", dark: "Téma: sötét", hint: "kattintásra vált" },
     archive: "Archívum",
+    how: "Hogyan készül?",
     ai: "Az összefoglalókat mesterséges intelligencia írja a hivatkozott források alapján, és egy második modell veti össze őket a forrásokkal.",
   },
   en: {
@@ -43,6 +44,7 @@ const copy = {
     langNav: "Language",
     theme: { system: "Theme: follows the system", light: "Theme: light", dark: "Theme: dark", hint: "click to change" },
     archive: "Archive",
+    how: "How it works",
     ai: "Summaries are written by AI from the linked sources and checked against them by a second model.",
   },
 }[lang];
@@ -124,6 +126,7 @@ const languages = [
         {copy.maker}
       </a>
       {content && <a class="footlink" href={paths.archive(lang)}>{copy.archive}</a>}
+      {content && <a class="footlink" href={paths.how(lang)}>{copy.how}</a>}
       {content && <p class="note">{copy.ai}</p>}
     </footer>
 
