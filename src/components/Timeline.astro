@@ -91,6 +91,10 @@ const label = (date: string, tokens: number) => {
     opacity: 0.4;
     transition: opacity 150ms ease;
   }
+  /* No current day (archive): every bar at full strength. */
+  .timeline:not(:has([aria-current])) .col {
+    opacity: 0.85;
+  }
   .bar:hover .col,
   .bar:focus-visible .col {
     opacity: 0.75;
