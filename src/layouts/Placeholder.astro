@@ -10,7 +10,7 @@ const { lang, title } = Astro.props;
 const copy = {
   hu: {
     name: "Napi Token",
-    lead: "Naponta egy rövid, magyar nyelvű összefoglaló arról, ami a mesterséges intelligenciában történt.",
+    lead: "Naponta egy rövid, magyar nyelvű összefoglaló arról, ami a mesterséges intelligenciában történt.",
     soon: "Hamarosan indul.",
   },
   en: {
@@ -36,31 +36,28 @@ const copy = {
 
   h1 {
     margin: 0;
-    font-family: var(--display);
-    font-weight: 400;
-    font-synthesis: none;
-    font-size: clamp(5.5rem, 32vw, 22rem);
-    line-height: 0.9;
-    letter-spacing: -0.03em;
+    font-weight: 700;
+    font-size: clamp(3rem, 15vw, 14rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
     text-wrap: balance;
-    /* optical alignment: pull the A's side bearing to the text edge */
-    margin-inline-start: -0.02em;
+    /* optical alignment: pull the N's side bearing to the text edge */
+    margin-inline-start: -0.04em;
   }
 
   .lead {
     max-width: 34rem;
-    margin: clamp(2rem, 5vw, 4.5rem) 0 0;
-    font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
+    margin: clamp(2rem, 5vw, 3.5rem) 0 0;
+    font-size: 1.1875rem;
     line-height: 1.5;
     color: var(--ink-soft);
-    text-wrap: pretty;
   }
 
   .soon {
     margin: 1.25rem 0 0;
-    font-family: var(--display);
-    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
-    line-height: 1.1;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
     color: var(--accent);
   }
 </style>

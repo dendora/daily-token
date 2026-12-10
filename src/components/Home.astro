@@ -1,7 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
 import Placeholder from "../layouts/Placeholder.astro";
-import Cover from "./Cover.astro";
 import Day from "./Day.astro";
 import DayList from "./DayList.astro";
 import { getDays } from "../lib/content";
@@ -26,7 +25,6 @@ const t = lang === "hu"
     content
     rss={paths.rss(lang)}
   >
-    <Cover slot="cover" day={latest} />
     <main>
       <Day day={latest} />
       <div class="previous">
@@ -51,14 +49,15 @@ const t = lang === "hu"
   }
   @media (min-width: 64rem) {
     .previous {
-      margin-inline-start: calc(var(--rail-width) + var(--rail-gap));
+      margin-inline-start: calc(var(--index-width) + var(--index-gap));
     }
   }
   .all {
     margin: 0.75rem 0 0;
   }
   .all a {
-    display: inline-block;
-    padding-block: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 </style>

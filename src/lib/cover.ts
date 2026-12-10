@@ -1,6 +1,5 @@
 import type { DayData } from "./days";
-
-export const COVER = { accent: "#0f766e", paper: "#f9fafb" } as const;
+import { itemTokens } from "./tokens";
 
 /** FNV-1a, then one avalanche round: small, stable, good enough for a picture. */
 function hash(text: string): number {
@@ -25,38 +24,73 @@ function domain(url: string): string {
   }
 }
 
-const round = (n: number) => Math.round(n * 10) / 10;
+/** Share of cells lit in the sparsest band. */
+const MIN_SHARE = 0.15;
+const STEPS = [0.25, 0.55, 1] as const;
+
+/** First and last row (exclusive) of each item's band: rows split evenly. */
+function bands(items: number, rows: number): [number, number][] {
+  return Array.from({ length: items }, (_, i): [number, number] => [Math.round((i * rows) / items), Math.round(((i + 1) * rows) / items)]);
+}
 
 /**
- * The day's cover: one smooth horizontal wave per item, stacked top to bottom,
- * paper strokes on a flat accent band. Seeded by the date and each item's first
- * source domain, so the same day always gives the same picture. Every wave is a
- * <path pathLength="1" style="--i:n"> so the page can draw it in with CSS.
+ * Lit cells per item band: the band's share of lit cells is the item's token
+ * count over the largest item's (at least 15%).
  */
-export function coverSvg(
-  day: Pick<DayData, "date" | "items">,
-  { width, height }: { width: number; height: number },
-): string {
-  const count = day.items.length;
-  const pitch = height / count;
-  const stroke = Math.max(1, height / 100);
-  const step = Math.max(2, width / 160);
-  const waves = day.items.map((item, i) => {
-    const seed = `${day.date}|${domain(item.sources[0].url)}`;
-    const cycles = 1.5 + unit(`${seed}|f`) * 3.5;
-    const phase = unit(`${seed}|p`) * Math.PI * 2;
-    const second = 0.2 + unit(`${seed}|s`) * 0.3;
-    const secondPhase = unit(`${seed}|q`) * Math.PI * 2;
-    const opacity = round(0.35 + unit(`${seed}|o`) * 0.65);
-    const amp = pitch * (0.15 + (0.3 * Math.min(item.body.length, 700)) / 700);
-    const y0 = pitch * (i + 0.5);
-    const points: string[] = [];
-    for (let x = 0; x <= width + step / 2; x += step) {
-      const t = (x / width) * Math.PI * 2 * cycles;
-      const y = y0 + (amp * (Math.sin(t + phase) + second * Math.sin(2.3 * t + secondPhase))) / (1 + second);
-      points.push(`${points.length ? "L" : "M"}${round(Math.min(x, width))} ${round(y)}`);
-    }
-    return `<path pathLength="1" style="--i:${i}" d="${points.join("")}" fill="none" stroke="${COVER.paper}" stroke-opacity="${opacity}" stroke-width="${round(stroke)}" stroke-linecap="round"/>`;
+export function litCounts(day: Pick<DayData, "items">, cols: number, rows: number): number[] {
+  const tokens = day.items.map(itemTokens);
+  const largest = Math.max(...tokens);
+  return bands(day.items.length, rows).map(([from, to], i) => {
+    const share = Math.max(MIN_SHARE, tokens[i] / largest);
+    return Math.round(share * cols * (to - from));
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="cover-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect width="${width}" height="${height}" fill="${COVER.accent}"/>${waves.join("")}</svg>`;
+}
+
+export interface FieldOptions {
+  cols: number;
+  rows: number;
+  /** Cell edge and gap, in SVG units. */
+  cell: number;
+  gap: number;
+  /** Explicit colours for places that can't inherit (satori); default currentColor. */
+  colors?: { lit?: string; grid?: string };
+}
+
+/**
+ * The day's grid field: one band of rows per item; the share of lit cells
+ * follows the item's token count, which cells light up is seeded by the date
+ * and the item's first source domain, so the same day always gives the same
+ * picture. Unlit cells are left out (a faint <pattern> draws the grid); each
+ * lit cell carries its column as style="--c:n" so the page can reveal the
+ * field column by column with CSS.
+ */
+export function fieldSvg(day: Pick<DayData, "date" | "items">, { cols, rows, cell, gap, colors }: FieldOptions): string {
+  const lit = colors?.lit ?? "currentColor";
+  const grid = colors?.grid ?? "currentColor";
+  const pitch = cell + gap;
+  const width = cols * pitch - gap;
+  const height = rows * pitch - gap;
+  const counts = litCounts(day, cols, rows);
+  const rects: string[] = [];
+  bands(day.items.length, rows).forEach(([from, to], i) => {
+    const seed = `${day.date}|${domain(day.items[i].sources[0].url)}`;
+    const candidates: { row: number; col: number }[] = [];
+    for (let row = from; row < to; row++) for (let col = 0; col < cols; col++) candidates.push({ row, col });
+    candidates
+      .map((c) => ({ ...c, score: unit(`${seed}|${c.row}|${c.col}`) }))
+      .sort((a, b) => a.score - b.score)
+      .slice(0, counts[i])
+      .sort((a, b) => a.row - b.row || a.col - b.col)
+      .forEach(({ row, col }) => {
+        const opacity = STEPS[hash(`${seed}|o|${row}|${col}`) % STEPS.length];
+        rects.push(`<rect x="${col * pitch}" y="${row * pitch}" width="${cell}" height="${cell}"${opacity === 1 ? "" : ` opacity="${opacity}"`} style="--c:${col}"/>`);
+      });
+  });
+  const id = `f${day.date.replaceAll("-", "")}-${cell}-${gap}`;
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" class="field-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">` +
+    `<defs><pattern id="${id}" width="${pitch}" height="${pitch}" patternUnits="userSpaceOnUse"><rect width="${cell}" height="${cell}" fill="${grid}" fill-opacity="0.12"/></pattern></defs>` +
+    `<rect width="${width}" height="${height}" fill="url(#${id})"/>` +
+    `<g fill="${lit}">${rects.join("")}</g></svg>`
+  );
 }

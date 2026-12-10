@@ -1,5 +1,7 @@
 ---
+import { fieldSvg } from "../lib/cover";
 import { longDate, shortDate, type DayData } from "../lib/days";
+import { counterLabel, tokenize } from "../lib/tokens";
 import { typo } from "../lib/typo";
 
 interface Props {
@@ -7,38 +9,69 @@ interface Props {
 }
 const { day } = Astro.props;
 const lang = day.lang;
-const sourceLabel = (n: number) =>
-  lang === "hu" ? (n > 1 ? "Források:" : "Forrás:") : n > 1 ? "Sources:" : "Source:";
 const t = (s: string) => typo(s, lang);
 const anchor = (n: number) => `${lang === "hu" ? "hir" : "item"}-${n + 1}`;
-const railLabel = lang === "hu" ? "A nap hírei" : "Items of the day";
+const number = (n: number) => String(n + 1).padStart(2, "0");
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+const indexLabel = lang === "hu" ? "A nap hírei" : "Items of the day";
+const sourcesLabel = (n: number) => (lang === "hu" ? (n > 1 ? "Források" : "Forrás") : n > 1 ? "Sources" : "Source");
+const stories = lang === "hu" ? `${day.items.length} hír` : `${day.items.length} ${day.items.length === 1 ? "story" : "stories"}`;
+
+const title = t(day.title);
+const tokens = tokenize(title);
+// Total reveal time stays under ~1.4 s however long the title is.
+const step = Math.min(45, Math.floor(1400 / tokens.length));
+const field = fieldSvg(day, { cols: 100, rows: 8, cell: 10, gap: 2 });
 ---
 <article class="day">
   <header>
-    <p class="date"><time datetime={day.date}>{longDate(day.date, lang)}</time></p>
-    <h1>{t(day.title)}</h1>
+    <p class="meta mono">
+      <time datetime={day.date}>
+        <span class="long">{longDate(day.date, lang)}</span>
+        <span class="short">{shortDate(day.date, lang)}</span>
+      </time>
+      <span class="counter">{counterLabel(day, lang)}</span>
+    </p>
+    <h1 style={`--step:${step}ms;--n:${tokens.length}`}>
+      <span class="visually-hidden">{title}</span>
+      <span class="stream" aria-hidden="true">{tokens.map((piece, i) => <span style={`--i:${i}`}>{piece}</span>)}<span class="caret"></span></span>
+    </h1>
     <p class="summary">{t(day.summary)}</p>
   </header>
+
+  <div class="band" aria-hidden="true" set:html={field} />
+
   <div class="body">
-    <nav class="rail" aria-label={railLabel}>
-      <p class="rail-date">{shortDate(day.date, lang)}</p>
+    <nav class="index" aria-label={indexLabel}>
       <ul>
         {day.items.map((item, n) => (
-          <li><a href={`#${anchor(n)}`}>{t(item.title)}</a></li>
+          <li>
+            <a href={`#${anchor(n)}`}><span class="num mono">{number(n)}</span><span>{t(item.title)}</span></a>
+          </li>
         ))}
       </ul>
     </nav>
     <div class="items">
+      <details class="index-compact">
+        <summary class="mono">{stories}</summary>
+        <ol>
+          {day.items.map((item, n) => (
+            <li>
+              <a href={`#${anchor(n)}`}><span class="num mono">{number(n)}</span><span>{t(item.title)}</span></a>
+            </li>
+          ))}
+        </ol>
+      </details>
       {day.items.map((item, n) => (
-        <section id={anchor(n)} class:list={{ lead: n === 0 }}>
+        <section id={anchor(n)}>
+          <p class="num mono">{number(n)}</p>
           <h2>{t(item.title)}</h2>
-          <p>{t(item.body)}</p>
-          <p class="sources">
-            {sourceLabel(item.sources.length)}{" "}
-            {item.sources.map((s, i) => (
-              <>{i > 0 && ", "}<a href={s.url} rel="noopener">{s.name}</a></>
+          <p class="text">{t(item.body)}</p>
+          <ul class="sources" aria-label={sourcesLabel(item.sources.length)}>
+            {item.sources.map((s) => (
+              <li><a class="chip mono" href={s.url} rel="noopener" title={s.name}>{host(s.url)}</a></li>
             ))}
-          </p>
+          </ul>
         </section>
       ))}
     </div>
@@ -46,106 +79,227 @@ const railLabel = lang === "hu" ? "A nap hírei" : "Items of the day";
 </article>
 
 <style>
-  header {
-    max-width: 52rem;
-  }
-  .date {
-    margin: 0 0 0.75rem;
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
+    margin: clamp(1.5rem, 4vw, 3rem) 0 1rem;
     color: var(--ink-soft);
-    font-size: 0.9375rem;
   }
-  h1 {
-    margin: 0;
-    font-family: var(--display);
-    font-weight: 400;
-    font-synthesis: none;
-    font-size: clamp(2.25rem, 1.5rem + 3.5vw, 4.25rem);
-    line-height: 1.05;
-    letter-spacing: -0.015em;
-    text-wrap: balance;
+  .meta .short {
+    display: inline;
   }
-  .summary {
-    margin: 1.25rem 0 0;
-    max-width: 40rem;
-    font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
-    line-height: 1.5;
-    color: var(--ink-soft);
-    text-wrap: pretty;
+  .meta .long {
+    display: none;
+  }
+  .counter::before {
+    content: "·";
+    margin-inline-end: 0.75rem;
+  }
+  @media (min-width: 48rem) {
+    .meta .short {
+      display: none;
+    }
+    .meta .long {
+      display: inline;
+    }
   }
 
-  .rail {
+  h1 {
+    margin: 0;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 1.25rem + 4.5vw, 5.25rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    hyphens: auto;
+    overflow-wrap: break-word;
+    margin-inline-start: -0.03em;
+  }
+  @media (min-width: 48rem) {
+    h1 {
+      max-width: 22ch;
+    }
+  }
+  .stream {
+    display: block;
+  }
+  .caret {
+    display: inline-block;
+    width: 0.42em;
+    height: 0.72em;
+    margin-inline-start: 0.1em;
+    background: var(--accent);
+    opacity: 0;
+  }
+
+  /* Each token fades in; then the caret blinks three times and is gone. */
+  @media (prefers-reduced-motion: no-preference) {
+    .stream span[style] {
+      animation: token 360ms ease-out backwards;
+      animation-delay: calc(var(--i) * var(--step));
+    }
+    .caret {
+      animation: blink 700ms steps(1, end) calc(var(--n) * var(--step) + 200ms) 3 forwards;
+    }
+    @keyframes token {
+      from {
+        opacity: 0;
+      }
+    }
+    @keyframes blink {
+      0% {
+        opacity: 1;
+      }
+      50%,
+      100% {
+        opacity: 0;
+      }
+    }
+  }
+
+  .summary {
+    max-width: 40rem;
+    margin: 1.5rem 0 0;
+    font-size: 1.1875rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  /* Edge to edge: cancels the body's side padding. */
+  .band {
+    margin: clamp(1.5rem, 4vw, 2.5rem) calc(var(--gutter) * -1) 0;
+    height: clamp(6rem, 16vh, 11rem);
+    overflow: hidden;
+    color: var(--accent);
+  }
+  .band :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .band :global(g rect) {
+      animation: cell 420ms ease-out backwards;
+      animation-delay: calc(var(--c) * 12ms);
+    }
+    @keyframes cell {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+
+  .index {
     display: none;
   }
   .items {
-    max-width: 40rem;
+    max-width: 42rem;
   }
+
+  .index-compact {
+    margin-top: clamp(1.5rem, 4vw, 2.5rem);
+    padding: 0 1rem;
+    border-radius: 0.5rem;
+    background: var(--surface);
+  }
+  .index-compact summary {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .index-compact ol {
+    margin: 0;
+    padding: 0 0 0.5rem;
+    list-style: none;
+  }
+  .index a,
+  .index-compact a {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    column-gap: 0.5rem;
+    padding-block: 0.5rem;
+    color: var(--ink);
+    font-size: var(--text-small);
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .index a:hover,
+  .index-compact a:hover {
+    color: var(--accent);
+  }
+  .index .num,
+  .index-compact .num {
+    padding-top: 0.0625rem;
+  }
+
+  .num {
+    margin: 0;
+    color: var(--accent);
+  }
+
   section {
-    margin-top: clamp(2rem, 5vw, 3rem);
+    margin-top: clamp(2.5rem, 6vw, 3.5rem);
     scroll-margin-top: 1.5rem;
   }
   h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1.1875rem;
-    line-height: 1.35;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-    text-wrap: balance;
+    margin: 0.25rem 0 0.625rem;
+    font-size: 1.375rem;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
-  .lead h2 {
-    font-family: var(--display);
-    font-weight: 400;
-    font-synthesis: none;
-    font-size: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem);
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    margin-bottom: 0.75rem;
-  }
-  section p {
+  .text {
     margin: 0;
-    text-wrap: pretty;
   }
-  section .sources {
-    margin-top: 0.5rem;
-    font-size: 0.9375rem;
+  .sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0 0.75rem;
+    border-radius: 999px;
+    background: var(--surface);
     color: var(--ink-soft);
+    text-decoration: none;
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+  .chip:hover {
+    color: var(--accent);
+    text-decoration: none;
   }
 
   @media (min-width: 64rem) {
     .body {
       display: grid;
-      grid-template-columns: var(--rail-width) minmax(0, 40rem);
-      column-gap: var(--rail-gap);
+      grid-template-columns: var(--index-width) minmax(0, 42rem);
+      column-gap: var(--index-gap);
       align-items: start;
     }
-    .rail {
+    .index {
       display: block;
       position: sticky;
       top: 1.5rem;
-      margin-top: clamp(2rem, 5vw, 3rem);
-      font-size: 0.9375rem;
-      line-height: 1.4;
+      margin-top: clamp(1.5rem, 4vw, 2.5rem);
     }
-    .rail-date {
-      margin: 0 0 0.75rem;
-      color: var(--ink-soft);
-    }
-    .rail ul {
+    .index ul {
       margin: 0;
       padding: 0;
       list-style: none;
     }
-    .rail li + li {
-      margin-top: 0.25rem;
+    .index-compact {
+      display: none;
     }
-    .rail a {
-      display: block;
-      padding-block: 0.375rem;
-      color: var(--ink);
-      text-decoration: none;
-    }
-    .rail a:hover {
-      color: var(--accent);
-      text-decoration: underline;
+    .items section:first-of-type {
+      margin-top: clamp(1.5rem, 4vw, 2.5rem);
     }
   }
 </style>
