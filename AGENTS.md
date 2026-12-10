@@ -1,11 +1,11 @@
-# ai-daily
+# daily-token
 
 Dendora Daily Token: a daily AI news site, Hungarian by default at https://token.dendora.hu ("Dendora Napi Token"), English at https://token.dendora.hu/en/. Repo docs, code and commits are in English.
 
 ## Stack
 
 - Astro (static output in `./dist`), Node LTS (`.nvmrc`). i18n in `astro.config.mjs`: `hu` is the default locale without a prefix, `en` lives under `/en/`. Every page exists in both languages and links its counterpart with `hreflang`.
-- Cloudflare Worker `ai-daily` with static assets (`wrangler.jsonc`). `worker/index.ts` runs first on every request and adds `X-Robots-Tag: noindex` on every host except `token.dendora.hu`, so workers.dev and preview URLs stay out of search engines.
+- Cloudflare Worker `daily-token` with static assets (`wrangler.jsonc`). `worker/index.ts` runs first on every request and adds `X-Robots-Tag: noindex` on every host except `token.dendora.hu`, so workers.dev and preview URLs stay out of search engines.
 - `token.dendora.hu` is a Worker custom domain: Cloudflare owns its DNS record, don't edit it by hand.
 
 ## Deploy and previews
@@ -13,7 +13,7 @@ Dendora Daily Token: a daily AI news site, Hungarian by default at https://token
 Cloudflare Workers Builds (connected to this repo in Cloudflare; no GitHub Actions, no repo secrets):
 
 - `main`: `npm ci`, `npm run build`, `npx wrangler deploy` to production.
-- Any other branch: same build, then `npx wrangler versions upload`, which gives the branch a preview URL `https://<branch>-ai-daily.<subdomain>.workers.dev`. Cloudflare's GitHub app posts it on the PR and reports the build as a check, so a failed build is red before merge.
+- Any other branch: same build, then `npx wrangler versions upload`, which gives the branch a preview URL `https://<branch>-daily-token.<subdomain>.workers.dev`. Cloudflare's GitHub app posts it on the PR and reports the build as a check, so a failed build is red before merge.
 - Site changes (code, design, docs) are pushed to `main` directly once the user has seen them; pull requests are only for daily content from Grok.
 
 ## Content rule

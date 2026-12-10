@@ -6,7 +6,7 @@
 # commit, updates the PR description and comments a short summary.
 # Safe to rerun: an edited PR is skipped. Model: EDIT_MODEL (default gpt-6.2-sol).
 set -euo pipefail
-repo=dendora/ai-daily
+repo=dendora/daily-token
 work=$(mktemp -d)
 email=$(git config --global user.email)
 model=${EDIT_MODEL:-gpt-6.2-sol}

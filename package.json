@@ -1,5 +1,5 @@
 {
-  "name": "ai-daily",
+  "name": "daily-token",
   "private": true,
   "description": "Dendora Daily Token: a daily AI news digest in Hungarian and English",
   "type": "module",

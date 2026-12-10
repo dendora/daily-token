@@ -6,7 +6,7 @@ Status: draft for review. Author: planning session (Opus). Builder: a cheaper mo
 
 1. We develop the site here, in PRs, as today.
 2. Every weekday morning Grok writes `src/content/daily/hu/YYYY-MM-DD.md` and `src/content/daily/en/YYYY-MM-DD.md`, and opens a PR from branch `daily/YYYY-MM-DD`.
-3. Workers Builds builds the branch; Cloudflare's app posts the preview link (`https://daily-yyyy-mm-dd-ai-daily.speier.workers.dev`) on the PR.
+3. Workers Builds builds the branch; Cloudflare's app posts the preview link (`https://daily-yyyy-mm-dd-daily-token.speier.workers.dev`) on the PR.
 4. The user reads the preview and merges, which deploys production. Grok never merges and never pushes to `main`.
 
 ## Part A: site (PR `site/daily`)

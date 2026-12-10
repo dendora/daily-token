@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ai-daily",
+  "name": "daily-token",
   "account_id": "1fdf8765193b637077421c8e9e090ea0",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
