@@ -5,5 +5,6 @@ Description=daily-token: Codex edit pass and auto-publish of open daily PRs
 Type=oneshot
 WorkingDirectory=/home/agent/src/daily-token
 ExecStartPre=/usr/bin/git -C /home/agent/src/daily-token pull -q --ff-only
+EnvironmentFile=-%h/.config/daily-token/env
 ExecStart=/usr/bin/env bash -lc 'scripts/edit-pass.sh'
 TimeoutStartSec=1800

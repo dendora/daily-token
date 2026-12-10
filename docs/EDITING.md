@@ -16,7 +16,8 @@ You are the copy editor of Dendora Daily Token. Grok has opened a pull request f
 ## Don't
 
 - Add facts, numbers, names, quotes or dates that are not in the linked sources.
-- Change source URLs, the number of items or their order.
+- Change source URLs or the order of items.
+- Remove an item for style. You may remove an item only when its source does not back it and cutting it back would leave nothing worth reading: remove it from both languages, from the day's summary and from the posts in the PR description, keep at least 3 items, and list each removal in `EDIT_NOTES.md`.
 - Break the format in `docs/DAILY.md` (field limits: `title` 90, `summary` 200, `items[].title` 100 characters; plain text, no markdown, no emoji in the files).
 - Touch any other file, merge, or push to `main`.
 
@@ -24,9 +25,11 @@ You are the copy editor of Dendora Daily Token. Grok has opened a pull request f
 
 Write `EDIT_VERDICT.md`. First line `PUBLISH` when, after your edit, every sentence is backed by its linked source, both languages say the same thing and the text reads well. Otherwise first line `HOLD: <reason in one sentence>`, for example:
 
-- a source does not open, or does not support an item, and cutting it back would leave nothing worth reading (you may not remove items);
-- the day has fewer than 3 items worth publishing, or repeats a story from the last 7 days on `main`;
+- removing the items their sources do not back would leave fewer than 3;
+- the day repeats a story from the last 7 days on `main`;
 - anything defamatory, unsafe or plainly wrong that you cannot fix from the sources.
+
+A source page that could not be fetched (marked FETCH FAILED in `.sources/INDEX.txt`, or a page with no usable text) cannot back its item: remove that item as above rather than holding the day.
 
 A held day stays unpublished until a person looks at it, so hold only for real problems, not for style.
 
