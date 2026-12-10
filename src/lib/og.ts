@@ -2,9 +2,10 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
-import { fieldSvg } from "./cover";
+import { fieldSize, fieldSvg } from "./cover";
 import { longDate, type DayData } from "./days";
 import { counterLabel } from "./tokens";
+import { typo } from "./typo";
 
 export const OG = { width: 1200, height: 630 } as const;
 /** Dark theme tokens, as in the site's CSS. */
@@ -48,12 +49,12 @@ export const tile = (size: number) => ({
   },
 });
 
-const strip = { cols: 75, rows: 8, cell: 14, gap: 2 } as const;
-const stripHeight = strip.rows * (strip.cell + strip.gap) - strip.gap;
+const strip = { cols: 75, rowsPerItem: 1, cell: 14, gap: 2 } as const;
 
 export async function ogPng(day: DayData): Promise<Buffer> {
   const name = day.lang === "hu" ? "Napi Token" : "Daily Token";
   const field = fieldSvg(day, { ...strip, colors: { lit: DARK.accent, grid: DARK.accent } });
+  const size = fieldSize(day, strip);
   const tree = {
     type: "div",
     props: {
@@ -82,13 +83,13 @@ export async function ogPng(day: DayData): Promise<Buffer> {
                 type: "div",
                 props: {
                   style: { marginTop: 18, fontWeight: 700, fontSize: titleSize(day.title), lineHeight: 1.05, letterSpacing: -titleSize(day.title) * 0.03, lineClamp: 3 },
-                  children: day.title,
+                  children: typo(day.title, day.lang),
                 },
               },
             ],
           },
         },
-        { type: "div", props: { style: { display: "flex", paddingBottom: 0 }, children: [{ type: "img", props: { src: dataUri(field), width: 1198, height: stripHeight } }] } },
+        { type: "div", props: { style: { display: "flex", paddingBottom: 0 }, children: [{ type: "img", props: { src: dataUri(field), width: size.width, height: size.height } }] } },
       ],
     },
   };

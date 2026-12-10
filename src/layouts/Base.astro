@@ -90,7 +90,7 @@ const languages = [
     <header class="masthead">
       <a class="brand" href={paths.home(lang)}>
         <img src="/favicon.svg" alt="" width="28" height="28" />
-        {copy.name}
+        <span class="brand-name">{copy.name}</span>
       </a>
       <div class="controls">
         <nav aria-label={copy.langNav}>
@@ -297,6 +297,17 @@ const languages = [
   }
   .brand:hover {
     color: var(--accent);
+  }
+  /* Narrowest phones: the tile alone, so the controls fit. */
+  @media (max-width: 22.4rem) {
+    .brand-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
   }
   .brand img {
     display: block;

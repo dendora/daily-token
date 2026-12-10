@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { fieldSvg, litCounts } from "../src/lib/cover";
+import { barLengths, fieldSvg } from "../src/lib/cover";
 import { daySchema } from "../src/lib/days";
 import { ogPng } from "../src/lib/og";
 
 const day = daySchema.parse(
   parse(readFileSync(new URL("./fixtures/hu/2026-12-10.md", import.meta.url), "utf8").split("---")[1]),
 );
-const field = { cols: 100, rows: 8, cell: 10, gap: 2 };
+const field = { cols: 96, rowsPerItem: 2, cell: 10, gap: 2 };
 
 describe("fieldSvg", () => {
   it("is the same picture for the same day", () => {
@@ -27,24 +27,31 @@ describe("fieldSvg", () => {
     expect(fieldSvg(day, field)).toContain("currentColor");
   });
 
-  it("lights as many cells as litCounts says, per band", () => {
-    const counts = litCounts(day, field.cols, field.rows);
+  it("draws one bar per story, ending where the story's token count says", () => {
     const svg = fieldSvg(day, field);
-    expect(svg.match(/style="--c:/g)).toHaveLength(counts.reduce((a, b) => a + b, 0));
+    const pitch = field.cell + field.gap;
+    const lengths = barLengths(day, field.cols);
+    day.items.forEach((_, i) => {
+      const cols = [...svg.matchAll(/<rect x="(\d+)" y="(\d+)"[^>]*--c:/g)]
+        .filter((m) => Math.floor(Number(m[2]) / pitch / field.rowsPerItem) === i)
+        .map((m) => Number(m[1]) / pitch);
+      expect(Math.max(...cols)).toBeLessThan(lengths[i]);
+      // the solid head is always there
+      expect(cols.filter((c) => c === 0)).toHaveLength(field.rowsPerItem);
+    });
   });
 });
 
-describe("litCounts", () => {
+describe("barLengths", () => {
   const item = (body: string) => ({ title: "T", body, sources: [{ name: "s", url: "https://example.com/" }] });
 
   it("follows each item's token count over the largest, with a floor of 15%", () => {
     const long = "word ".repeat(400);
-    const counts = litCounts({ items: [item(long), item(long.slice(0, long.length / 2)), item("short")] }, 100, 6);
-    // two rows per band
-    expect(counts[0]).toBe(200);
-    expect(counts[1]).toBeGreaterThan(90);
-    expect(counts[1]).toBeLessThan(110);
-    expect(counts[2]).toBe(30);
+    const lengths = barLengths({ items: [item(long), item(long.slice(0, long.length / 2)), item("short")] }, 100);
+    expect(lengths[0]).toBe(100);
+    expect(lengths[1]).toBeGreaterThan(45);
+    expect(lengths[1]).toBeLessThan(55);
+    expect(lengths[2]).toBe(15);
   });
 });
 

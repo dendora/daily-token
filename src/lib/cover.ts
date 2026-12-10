@@ -24,31 +24,25 @@ function domain(url: string): string {
   }
 }
 
-/** Share of cells lit in the sparsest band. */
+/** Shortest bar, as a share of the row: a short story still shows. */
 const MIN_SHARE = 0.15;
-const STEPS = [0.25, 0.55, 1] as const;
-
-/** First and last row (exclusive) of each item's band: rows split evenly. */
-function bands(items: number, rows: number): [number, number][] {
-  return Array.from({ length: items }, (_, i): [number, number] => [Math.round((i * rows) / items), Math.round(((i + 1) * rows) / items)]);
-}
+/** The solid head of a bar; past it the bar dithers out to its end. */
+const SOLID = 0.6;
 
 /**
- * Lit cells per item band: the band's share of lit cells is the item's token
- * count over the largest item's (at least 15%).
+ * Bar length per item, in cells: the item's token count over the largest
+ * item's (at least 15% of the row).
  */
-export function litCounts(day: Pick<DayData, "items">, cols: number, rows: number): number[] {
+export function barLengths(day: Pick<DayData, "items">, cols: number): number[] {
   const tokens = day.items.map(itemTokens);
   const largest = Math.max(...tokens);
-  return bands(day.items.length, rows).map(([from, to], i) => {
-    const share = Math.max(MIN_SHARE, tokens[i] / largest);
-    return Math.round(share * cols * (to - from));
-  });
+  return tokens.map((n) => Math.max(1, Math.round(Math.max(MIN_SHARE, n / largest) * cols)));
 }
 
 export interface FieldOptions {
   cols: number;
-  rows: number;
+  /** Rows of cells per item. */
+  rowsPerItem: number;
   /** Cell edge and gap, in SVG units. */
   cell: number;
   gap: number;
@@ -56,40 +50,49 @@ export interface FieldOptions {
   colors?: { lit?: string; grid?: string };
 }
 
+/** The field's size in SVG units. */
+export function fieldSize(day: Pick<DayData, "items">, { cols, rowsPerItem, cell, gap }: FieldOptions) {
+  const pitch = cell + gap;
+  return { width: cols * pitch - gap, height: day.items.length * rowsPerItem * pitch - gap };
+}
+
 /**
- * The day's grid field: one band of rows per item; the share of lit cells
- * follows the item's token count, which cells light up is seeded by the date
- * and the item's first source domain, so the same day always gives the same
- * picture. Unlit cells are left out (a faint <pattern> draws the grid); each
- * lit cell carries its column as style="--c:n" so the page can reveal the
- * field column by column with CSS.
+ * The day's grid field: one dithered bar per item, top to bottom in story
+ * order. A bar's length is the item's token count over the largest item's;
+ * it is solid for its first 60% and then breaks up towards its end. Which
+ * cells of the tail light up, and how bright, is seeded by the date and the
+ * item's first source domain, so the same day always gives the same picture.
+ * Unlit cells are left out (a faint <pattern> draws the grid); each lit cell
+ * carries its column as style="--c:n" so the page can reveal the field
+ * column by column with CSS.
  */
-export function fieldSvg(day: Pick<DayData, "date" | "items">, { cols, rows, cell, gap, colors }: FieldOptions): string {
+export function fieldSvg(day: Pick<DayData, "date" | "items">, options: FieldOptions): string {
+  const { cols, rowsPerItem, cell, gap, colors } = options;
   const lit = colors?.lit ?? "currentColor";
   const grid = colors?.grid ?? "currentColor";
   const pitch = cell + gap;
-  const width = cols * pitch - gap;
-  const height = rows * pitch - gap;
-  const counts = litCounts(day, cols, rows);
+  const { width, height } = fieldSize(day, options);
+  const lengths = barLengths(day, cols);
   const rects: string[] = [];
-  bands(day.items.length, rows).forEach(([from, to], i) => {
-    const seed = `${day.date}|${domain(day.items[i].sources[0].url)}`;
-    const candidates: { row: number; col: number }[] = [];
-    for (let row = from; row < to; row++) for (let col = 0; col < cols; col++) candidates.push({ row, col });
-    candidates
-      .map((c) => ({ ...c, score: unit(`${seed}|${c.row}|${c.col}`) }))
-      .sort((a, b) => a.score - b.score)
-      .slice(0, counts[i])
-      .sort((a, b) => a.row - b.row || a.col - b.col)
-      .forEach(({ row, col }) => {
-        const opacity = STEPS[hash(`${seed}|o|${row}|${col}`) % STEPS.length];
+  day.items.forEach((item, i) => {
+    const seed = `${day.date}|${domain(item.sources[0].url)}`;
+    const length = lengths[i];
+    const solid = Math.floor(length * SOLID);
+    for (let r = 0; r < rowsPerItem; r++) {
+      const row = i * rowsPerItem + r;
+      for (let col = 0; col < length; col++) {
+        // Tail: chance falls from 1 to 0.15 across the dithered part.
+        const chance = col < solid ? 1 : 1 - (0.85 * (col - solid + 1)) / (length - solid + 1);
+        if (unit(`${seed}|${row}|${col}`) >= chance) continue;
+        const opacity = col < solid ? 1 : unit(`${seed}|o|${row}|${col}`) < 0.5 ? 0.55 : 0.3;
         rects.push(`<rect x="${col * pitch}" y="${row * pitch}" width="${cell}" height="${cell}"${opacity === 1 ? "" : ` opacity="${opacity}"`} style="--c:${col}"/>`);
-      });
+      }
+    }
   });
-  const id = `f${day.date.replaceAll("-", "")}-${cell}-${gap}`;
+  const id = `f${day.date.replaceAll("-", "")}-${cols}-${cell}-${gap}`;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" class="field-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" preserveAspectRatio="xMinYMid slice" aria-hidden="true" focusable="false">` +
-    `<defs><pattern id="${id}" width="${pitch}" height="${pitch}" patternUnits="userSpaceOnUse"><rect width="${cell}" height="${cell}" fill="${grid}" fill-opacity="0.12"/></pattern></defs>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" class="field-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" aria-hidden="true" focusable="false">` +
+    `<defs><pattern id="${id}" width="${pitch}" height="${pitch}" patternUnits="userSpaceOnUse"><rect width="${cell}" height="${cell}" fill="${grid}" fill-opacity="0.1"/></pattern></defs>` +
     `<rect width="${width}" height="${height}" fill="url(#${id})"/>` +
     `<g fill="${lit}">${rects.join("")}</g></svg>`
   );

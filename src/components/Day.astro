@@ -21,7 +21,9 @@ const title = t(day.title);
 const tokens = tokenize(title);
 // Total reveal time stays under ~1.4 s however long the title is.
 const step = Math.min(45, Math.floor(1400 / tokens.length));
-const field = fieldSvg(day, { cols: 100, rows: 8, cell: 10, gap: 2 });
+// One bar per story, its length the story's token count. Phones get a coarser field.
+const wide = fieldSvg(day, { cols: 96, rowsPerItem: 2, cell: 10, gap: 2 });
+const narrow = fieldSvg(day, { cols: 32, rowsPerItem: 2, cell: 10, gap: 2 });
 ---
 <article class="day">
   <header>
@@ -39,7 +41,10 @@ const field = fieldSvg(day, { cols: 100, rows: 8, cell: 10, gap: 2 });
     <p class="summary">{t(day.summary)}</p>
   </header>
 
-  <div class="band" aria-hidden="true" set:html={field} />
+  <div class="band" aria-hidden="true">
+    <div class="wide" set:html={wide} />
+    <div class="narrow" set:html={narrow} />
+  </div>
 
   <div class="body">
     <nav class="index" aria-label={indexLabel}>
@@ -111,7 +116,6 @@ const field = fieldSvg(day, { cols: 100, rows: 8, cell: 10, gap: 2 });
     font-size: clamp(2.5rem, 1.25rem + 4.5vw, 5.25rem);
     line-height: 1;
     letter-spacing: -0.045em;
-    hyphens: auto;
     overflow-wrap: break-word;
     margin-inline-start: -0.03em;
   }
@@ -168,14 +172,23 @@ const field = fieldSvg(day, { cols: 100, rows: 8, cell: 10, gap: 2 });
   /* Edge to edge: cancels the body's side padding. */
   .band {
     margin: clamp(1.5rem, 4vw, 2.5rem) calc(var(--gutter) * -1) 0;
-    height: clamp(6rem, 16vh, 11rem);
-    overflow: hidden;
     color: var(--accent);
   }
   .band :global(svg) {
     display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
+  }
+  .wide {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .wide {
+      display: block;
+    }
+    .narrow {
+      display: none;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     .band :global(g rect) {
@@ -206,8 +219,27 @@ const field = fieldSvg(day, { cols: 100, rows: 8, cell: 10, gap: 2 });
     display: flex;
     align-items: center;
     min-height: 2.75rem;
+    justify-content: space-between;
     cursor: pointer;
     color: var(--ink);
+    list-style: none;
+  }
+  .index-compact summary::-webkit-details-marker {
+    display: none;
+  }
+  /* Chevron: points down when closed, up when open. */
+  .index-compact summary::after {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-inline-end: 0.25rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform 150ms ease;
+  }
+  .index-compact[open] summary::after {
+    transform: translateY(25%) rotate(-135deg);
   }
   .index-compact ol {
     margin: 0;

@@ -128,7 +128,7 @@ Goal: a modern end-of-2026 AI/tech look, approved by the user. Everything visual
 
 ### Theme
 
-- `src/styles/` not needed: tokens stay in `Base.astro` global CSS, written with `light-dark()` and `color-scheme: light dark`.
+- Tokens stay in `Base.astro` global CSS, written with `light-dark()` and `color-scheme: light dark`.
 - Dark: bg `#0a0b0d`, surface `#15171a`, ink `#e7e9ec`, ink-soft `#9aa1ab`, accent `#2dd4bf`. Light: bg `#fafaf9`, surface `#f0f0ee`, ink `#0a0b0d`, ink-soft `#52565c`, accent `#0f766e`. Every text/background pair AA (check ink-soft on surface too).
 - Follows `prefers-color-scheme`. Header button (Lucide sun/moon inline SVG, `aria-pressed`, label "Sötét téma"/"Dark theme") flips the effective theme and stores `localStorage.theme = "light" | "dark"`. A tiny inline script in `<head>` (before CSS paints) sets `document.documentElement.dataset.theme` from storage, so no flash; `html[data-theme=light|dark]` sets `color-scheme`. Two `theme-color` metas with `media`.
 
@@ -147,8 +147,8 @@ Goal: a modern end-of-2026 AI/tech look, approved by the user. Everything visual
 
 ### Grid field (replaces the wave cover)
 
-- `src/lib/cover.ts` → `fieldSvg(day, { cols, rows, cell, gap, colors? })`: deterministic per date. One band of rows per item (rows split evenly). In an item's band the share of lit cells equals that item's token count over the largest item's (min 15%); which cells light up is seeded by date + the item's first source domain (keep the existing `hash`). Cell opacity from 3 steps (0.25, 0.55, 1). Default colors `currentColor` (page sets `color: var(--accent)`), explicit hex for satori. `aria-hidden`.
-- Page: full-bleed band under the day header, ~`clamp(6rem, 16vh, 11rem)` high, square cells. Load motion: cells appear column by column left to right (`--c` per cell, `animation-delay: calc(var(--c) * 12ms)`), once; static under reduced motion. Keep the SVG small: rects of unlit cells are omitted, the faint grid is a `<pattern>`.
+- `src/lib/cover.ts` → `fieldSvg(day, { cols, rowsPerItem, cell, gap, colors? })`: one dithered bar per story, top to bottom in story order. A bar's length is the story's token count over the largest story's (min 15% of the row); solid for its first 60%, then it breaks up towards its end. Which tail cells light up, and how bright, is seeded by date + the story's first source domain, so the same day always gives the same picture. Default colors `currentColor` (page sets `color: var(--accent)`), explicit hex for satori. `aria-hidden`; unlit cells are a faint `<pattern>`.
+- Page: full-bleed band under the day header, 96 columns from 48rem, 32 on phones (two SVGs, one shown), two rows per story. Load motion: cells appear column by column (`--c` per cell, 12 ms step), once; static under reduced motion.
 - Archive/home lists: the same field as a ~120×40 thumbnail.
 - Update `test/cover.test.ts` (deterministic, differs per date, lit share follows token count); add `test/tokens.test.ts`.
 
@@ -174,4 +174,4 @@ Schema and validation, routes, archive, RSS, sitemap, hreflang, canonical, 404, 
 
 - `npm ci && npm run build && npx vitest run && npx wrangler deploy --dry-run` pass.
 - Screenshots at 360 and 1440, hu and en, light and dark: home, day page, archive; both OG images and the favicon viewed.
-- Taste Skill `inspect.mjs` on a production build (`npx wrangler dev` or `astro preview`): no FAIL except `--allow mono,index-numbers` (approved brand choices). No horizontal scroll 320–1920, visible focus on every control, reduced motion static, no theme flash on reload with a stored choice.
+- Taste Skill `inspect.mjs` on a production build (`npx wrangler dev` or `astro preview`): no FAIL except `--allow headline-lines,hero-words,eyebrow,mono,numbering,few-pictures,no-footage,still-page`: headlines are the day's news titles (up to 90 characters), the mono date/counter line and story numbers are the approved direction, and a digest has no photos or video by design. No horizontal scroll 320–1920, visible focus on every control, reduced motion static, no theme flash on reload with a stored choice.

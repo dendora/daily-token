@@ -15,7 +15,7 @@ const { days, heading } = Astro.props;
     <ul class="list">
       {days.map((d) => (
         <li>
-          <a class="thumb" href={paths.day(d.lang, d.date)} tabindex="-1" aria-hidden="true" set:html={fieldSvg(d, { cols: 24, rows: 8, cell: 4, gap: 1 })} />
+          <a class="thumb" href={paths.day(d.lang, d.date)} tabindex="-1" aria-hidden="true" set:html={fieldSvg(d, { cols: 24, rowsPerItem: 1, cell: 4, gap: 1 })} />
           <div>
             <time class="mono" datetime={d.date}>{shortDate(d.date, d.lang)}</time>
             <a class="title" href={paths.day(d.lang, d.date)}>{typo(d.title, d.lang)}</a>
