@@ -3,6 +3,7 @@ import Timeline from "./Timeline.astro";
 import { getDays } from "../lib/content";
 import { fieldSvg } from "../lib/cover";
 import { longDate, paths, shortDate, type DayData } from "../lib/days";
+import { storySlugs } from "../lib/slug";
 import { counterLabel, tokenize } from "../lib/tokens";
 import { typo } from "../lib/typo";
 
@@ -12,7 +13,10 @@ interface Props {
 const { day } = Astro.props;
 const lang = day.lang;
 const t = (s: string) => typo(s, lang);
-const anchor = (n: number) => `${lang === "hu" ? "hir" : "item"}-${n + 1}`;
+const slugs = storySlugs(day.items.map((i) => i.title));
+const anchor = (n: number) => slugs[n];
+// Anchors used before 2026-12-10 (#item-4, #hir-4) still land on their story.
+const oldAnchor = (n: number) => `${lang === "hu" ? "hir" : "item"}-${n + 1}`;
 const number = (n: number) => String(n + 1).padStart(2, "0");
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 const indexLabel = lang === "hu" ? "A nap hírei" : "Items of the day";
@@ -20,6 +24,9 @@ const sourcesLabel = (n: number) => (lang === "hu" ? (n > 1 ? "Források" : "For
 const stories = lang === "hu" ? `A nap ${day.items.length} híre` : `The day's ${day.items.length} ${day.items.length === 1 ? "story" : "stories"}`;
 
 const all = await getDays(lang);
+// The same day's story anchors in the other language, so the language switch keeps the story.
+const otherDay = (await getDays(lang === "hu" ? "en" : "hu")).find((d) => d.date === day.date);
+const otherSlugs = otherDay ? storySlugs(otherDay.items.map((i) => i.title)) : [];
 const at = all.findIndex((d) => d.date === day.date);
 const newer = all[at - 1];
 const older = all[at + 1];
@@ -40,7 +47,7 @@ const step = Math.min(45, Math.floor(1400 / tokens.length));
 const wide = fieldSvg(day, { cols: 96, rowsPerItem: 1, cell: 10, gap: 2 });
 const narrow = fieldSvg(day, { cols: 32, rowsPerItem: 1, cell: 10, gap: 2 });
 ---
-<article class="day">
+<article class="day" data-slugs={JSON.stringify(slugs)} data-other-slugs={JSON.stringify(otherSlugs)}>
   <header>
     <div class="meta mono">
       <nav class="travel" aria-label={tm.nav}>
@@ -110,6 +117,7 @@ const narrow = fieldSvg(day, { cols: 32, rowsPerItem: 1, cell: 10, gap: 2 });
       </details>
       {day.items.map((item, n) => (
         <section id={anchor(n)}>
+          <span id={oldAnchor(n)} class="alias" aria-hidden="true" />
           <p class="num mono">{number(n)}</p>
           <h2>{t(item.title)}</h2>
           <p class="text">{t(item.body)}</p>
@@ -126,6 +134,18 @@ const narrow = fieldSvg(day, { cols: 32, rowsPerItem: 1, cell: 10, gap: 2 });
 
 <script is:inline>
   (function () {
+    // Language switch: carry the story being read (#slug) over to the other language's anchor.
+    var article = document.querySelector(".day");
+    if (article) {
+      var own = JSON.parse(article.dataset.slugs || "[]");
+      var other = JSON.parse(article.dataset.otherSlugs || "[]");
+      document.addEventListener("click", function (e) {
+        var link = e.target.closest && e.target.closest(".langs a[hreflang]");
+        if (!link) return;
+        var i = own.indexOf(decodeURIComponent(location.hash.slice(1)));
+        if (i >= 0 && other[i]) link.href = link.href.split("#")[0] + "#" + other[i];
+      });
+    }
     var panel = document.getElementById("tm");
     if (!panel) return;
     var strip = panel.querySelector(".timeline");
@@ -497,6 +517,10 @@ const narrow = fieldSvg(day, { cols: 32, rowsPerItem: 1, cell: 10, gap: 2 });
   }
   .text {
     margin: 0;
+  }
+  .alias {
+    position: absolute;
+    scroll-margin-top: 1.5rem;
   }
   .sources {
     display: flex;
