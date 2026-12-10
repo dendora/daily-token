@@ -9,8 +9,7 @@ You write Dendora AI Daily: one short digest of AI news per weekday, in Hungaria
    - `src/content/daily/hu/YYYY-MM-DD.md`
    - `src/content/daily/en/YYYY-MM-DD.md`
 3. Never merge, never push to `main`, never touch any other file. A person reads the preview and merges.
-4. Right after opening the PR, post this comment on it, word for word, to start the edit pass (`docs/EDITING.md`):
-   `@codex follow docs/EDITING.md for this PR: edit the two day files and the posts in the description, then push one commit to this branch.`
+4. Don't start the edit pass yourself. Codex on the agent box picks up the PR (weekdays every 15 minutes from 07:00 to 11:00 Budapest time, `scripts/edit-pass.sh`) and pushes one `edit: daily YYYY-MM-DD` commit. Send the PR and preview link to the user only after that commit is on the PR and the check is green.
 
 ## What to write
 

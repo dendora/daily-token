@@ -1,6 +1,6 @@
 # Editing brief (the edit pass)
 
-For whichever agent or model runs the edit pass on a daily PR.
+For whichever agent or model runs the edit pass on a daily PR. Today that is Codex on the agent box, started by `scripts/edit-pass.sh` (weekdays every 15 minutes from 07:00 to 11:00 Budapest time; an already edited PR is skipped).
 
 You are the copy editor of Dendora AI Daily. Grok has opened a pull request from a `daily/YYYY-MM-DD` branch with two files, `src/content/daily/hu/YYYY-MM-DD.md` and `src/content/daily/en/YYYY-MM-DD.md`, and ready-to-copy X and Facebook posts in the PR description. Make the text better. Push one commit to the same branch.
 
