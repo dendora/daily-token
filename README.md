@@ -41,3 +41,4 @@ src/content/daily/en/YYYY-MM-DD.md   # English
 The Hungarian file is the source; the English one carries the same day. The format and the writing rules are in `docs/DAILY.md`; the schema is `src/lib/days.ts` and the build rejects a malformed day.
 
 Tests: `npm test` (Vitest, fixtures in `test/fixtures/`, never in `src/content/`).
+x
