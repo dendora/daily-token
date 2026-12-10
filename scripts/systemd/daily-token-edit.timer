@@ -1,0 +1,9 @@
+[Unit]
+Description=daily-token: Codex edit pass and auto-publish, every 15 minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/15:00 Europe/Budapest
+Persistent=true
+
+[Install]
+WantedBy=timers.target

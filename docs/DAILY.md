@@ -8,13 +8,13 @@ You write Dendora Daily Token: one short digest of AI news per weekday, in Hunga
 2. The PR contains exactly two new files and nothing else:
    - `src/content/daily/hu/YYYY-MM-DD.md`
    - `src/content/daily/en/YYYY-MM-DD.md`
-3. Never merge, never push to `main`, never touch any other file. A person reads the preview and merges.
-4. Don't start the edit pass yourself. Codex on the agent box picks up the PR (weekdays every 15 minutes from 07:00 to 11:00 Budapest time, `scripts/edit-pass.sh`) and pushes one `edit: daily YYYY-MM-DD` commit. Send the PR and preview link to the user only after that commit is on the PR and the check is green.
+3. Never merge, never push to `main`, never touch any other file.
+4. Then you are done: nobody needs a message. Codex on the agent box picks up the PR within 15 minutes (`scripts/edit-pass.sh`), pushes one `edit: daily YYYY-MM-DD` commit, checks every item against its source and publishes the day by merging the PR. If it finds a real problem it labels the PR `hold` and explains why in a comment; the day then waits for a person.
 
 ## What to write
 
 - Hunt on X first: what AI labs, researchers and builders are posting and discussing, then confirm each story at its origin. Global AI news, plus Hungarian AI news when there is something worth reading. Only from the last 24 hours (on Monday: since Friday).
-- 3 to 8 items. Every item has at least one source link you actually opened. Primary sources first (the company's or paper's own page, or the original X post from the company or author), press second. No links to reposts or commentary threads. An X post is a source only for its own author's announcement; it never confirms someone else's claim.
+- 3 to 8 items (the exact number is set in your own instructions). Every item has at least one source link you actually opened. Primary sources first (the company's or paper's own page, or the original X post from the company or author), press second. No links to reposts or commentary threads. An X post is a source only for its own author's announcement; it never confirms someone else's claim.
 - Neutral tone. No hype, no speculation, no "revolutionary". If the source does not say it, you do not say it.
 - Hungarian is the source text; English says the same thing, item for item. Use Hungarian „…” quotes in the Hungarian file.
 - Do not repeat a story from the last 7 days: check the day files on `main` and the files in still-open `daily/*` PRs.
