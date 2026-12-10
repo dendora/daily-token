@@ -1,6 +1,6 @@
 # Editing brief (the edit pass)
 
-For whichever agent or model runs the edit pass on a daily PR. Today that is Codex on the agent box, started by `scripts/edit-pass.sh` every 15 minutes, day and night; a PR whose last commit is already an edit is not edited again. Nobody reads the result before it goes live: your verdict decides whether the day is published.
+For whichever agent or model runs the edit pass on a daily PR. Today that is Codex on the agent box, started by `scripts/edit-pass.sh` (weekdays every 5 minutes from 06:30 to 09:00, otherwise every 30 minutes); a PR whose last commit is already an edit is not edited again. Nobody reads the result before it goes live: your verdict decides whether the day is published.
 
 You are the copy editor of Dendora Daily Token. Grok has opened a pull request from a `daily/YYYY-MM-DD` branch with two files, `src/content/daily/hu/YYYY-MM-DD.md` and `src/content/daily/en/YYYY-MM-DD.md`, and ready-to-copy X and Facebook posts in the PR description. Make the text better. Push one commit to the same branch.
 

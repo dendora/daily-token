@@ -15,7 +15,7 @@ Cloudflare Workers Builds (connected to this repo in Cloudflare; no GitHub Actio
 - `main`: `npm ci`, `npm run build`, `npx wrangler deploy` to production.
 - Any other branch: same build, then `npx wrangler versions upload`, which gives the branch a preview URL `https://<branch>-daily-token.<subdomain>.workers.dev`. Cloudflare's GitHub app posts it on the PR and reports the build as a check, so a failed build is red before merge.
 - Site changes (code, design, docs) are pushed to `main` directly once the user has seen them; pull requests are only for daily content from Grok.
-- Daily PRs publish themselves (decided 2026-12-10): `scripts/edit-pass.sh` (systemd user timer `daily-token-edit` on rubicon, every 15 minutes; units in `scripts/systemd/`) edits with Codex, gates on its verdict plus build and tests, and squash-merges. A PR that changes anything but one day's hu/en files, fails the build or gets a HOLD verdict is labelled `hold` and waits for the user; removing the label publishes it.
+- Daily PRs publish themselves (decided 2026-12-10): `scripts/edit-pass.sh` (systemd user timer `daily-token-edit` on rubicon, weekdays every 5 minutes from 06:30 to 09:00 for Grok's 06:30 PR, otherwise every 30 minutes; units in `scripts/systemd/`) edits with Codex, gates on its verdict plus build and tests, and squash-merges. A PR that changes anything but one day's hu/en files, fails the build or gets a HOLD verdict is labelled `hold` and waits for the user; removing the label publishes it.
 
 ## Content rule
 

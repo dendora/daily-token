@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Edit pass and auto-publish for daily PRs, run by Codex (GPT) on the agent box
-# every 15 minutes (systemd user timer daily-token-edit, unit files in scripts/systemd/).
+# on a timer (systemd user timer daily-token-edit, unit files in scripts/systemd/).
 #
 # For every open PR from a daily/* branch without the "hold" label:
 # 1. The PR may only add or change the hu and en file of one day; anything else is held.

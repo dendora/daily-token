@@ -1,8 +1,12 @@
 [Unit]
-Description=daily-token: Codex edit pass and auto-publish, every 15 minutes
+Description=daily-token: Codex edit pass and auto-publish (weekday mornings every 5 min, otherwise every 30 min)
 
 [Timer]
-OnCalendar=*-*-* *:00/15:00 Europe/Budapest
+# Grok opens the weekday PR at 06:30 Europe/Budapest: pick it up quickly.
+OnCalendar=Mon..Fri *-*-* 06:30/5:00 Europe/Budapest
+OnCalendar=Mon..Fri *-*-* 07,08:00/5:00 Europe/Budapest
+# The rest of the time: late PRs, fixed or released holds.
+OnCalendar=*-*-* *:00/30:00 Europe/Budapest
 Persistent=true
 
 [Install]
