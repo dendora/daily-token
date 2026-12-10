@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import DayList from "./DayList.astro";
+import Timeline from "./Timeline.astro";
 import { getDays } from "../lib/content";
 import { paths, monthLabel, type Lang } from "../lib/days";
 
@@ -26,6 +27,7 @@ const name = lang === "hu" ? "Dendora Napi Token" : "Dendora Daily Token";
   <main>
     <h1>{t.title}</h1>
     {days.length === 0 && <p class="empty">{t.empty}</p>}
+    {days.length > 0 && <div class="overview"><Timeline lang={lang} days={days} months={false} /></div>}
     {months.map((group) => (
       <section>
         <DayList days={group} heading={monthLabel(group[0].date, lang)} />
@@ -47,6 +49,9 @@ const name = lang === "hu" ? "Dendora Napi Token" : "Dendora Daily Token";
   }
   section {
     margin-top: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .overview {
+    margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
   }
   .empty {
     color: var(--ink-soft);

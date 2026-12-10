@@ -1,6 +1,8 @@
 ---
+import Timeline from "./Timeline.astro";
+import { getDays } from "../lib/content";
 import { fieldSvg } from "../lib/cover";
-import { longDate, shortDate, type DayData } from "../lib/days";
+import { longDate, paths, shortDate, type DayData } from "../lib/days";
 import { counterLabel, tokenize } from "../lib/tokens";
 import { typo } from "../lib/typo";
 
@@ -17,6 +19,19 @@ const indexLabel = lang === "hu" ? "A nap hírei" : "Items of the day";
 const sourcesLabel = (n: number) => (lang === "hu" ? (n > 1 ? "Források" : "Forrás") : n > 1 ? "Sources" : "Source");
 const stories = lang === "hu" ? `A nap ${day.items.length} híre` : `The day's ${day.items.length} ${day.items.length === 1 ? "story" : "stories"}`;
 
+const all = await getDays(lang);
+const at = all.findIndex((d) => d.date === day.date);
+const newer = all[at - 1];
+const older = all[at + 1];
+const tm = lang === "hu"
+  ? { nav: "Napok között", prev: "Előző nap", next: "Következő nap", open: "időgép, másik nap választása", title: "Időgép", archive: "Az összes nap az archívumban", close: "Bezárás" }
+  : { nav: "Between days", prev: "Previous day", next: "Next day", open: "time machine, pick another day", title: "Time machine", archive: "All days in the archive", close: "Close" };
+const chevron = (d: string) =>
+  `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const left = chevron("m15 18-6-6 6-6");
+const right = chevron("m9 18 6-6-6-6");
+const down = chevron("m6 9 6 6 6-6");
+
 const title = t(day.title);
 const tokens = tokenize(title);
 // Total reveal time stays under ~1.4 s however long the title is.
@@ -27,13 +42,39 @@ const narrow = fieldSvg(day, { cols: 32, rowsPerItem: 1, cell: 10, gap: 2 });
 ---
 <article class="day">
   <header>
-    <p class="meta mono">
-      <time datetime={day.date}>
-        <span class="long">{longDate(day.date, lang)}</span>
-        <span class="short">{shortDate(day.date, lang)}</span>
-      </time>
+    <div class="meta mono">
+      <nav class="travel" aria-label={tm.nav}>
+        {older ? (
+          <a class="step" href={paths.day(lang, older.date)} rel="prev" aria-label={`${tm.prev}: ${longDate(older.date, lang)}`} set:html={left} />
+        ) : (
+          <span class="step off" aria-hidden="true" set:html={left} />
+        )}
+        <button type="button" class="when" popovertarget="tm" aria-haspopup="dialog">
+          <time datetime={day.date}>
+            <span class="long">{longDate(day.date, lang)}</span>
+            <span class="short">{shortDate(day.date, lang)}</span>
+          </time>
+          <span class="visually-hidden">, {tm.open}</span>
+          <span class="down" set:html={down} />
+        </button>
+        {newer ? (
+          <a class="step" href={paths.day(lang, newer.date)} rel="next" aria-label={`${tm.next}: ${longDate(newer.date, lang)}`} set:html={right} />
+        ) : (
+          <span class="step off" aria-hidden="true" set:html={right} />
+        )}
+      </nav>
       <span class="counter">{counterLabel(day, lang)}</span>
-    </p>
+    </div>
+    <div id="tm" class="tm" popover role="dialog" aria-labelledby="tm-title">
+      <div class="tm-head">
+        <p id="tm-title" class="tm-title">{tm.title}</p>
+        <button type="button" class="tm-close" popovertarget="tm" popovertargetaction="hide" aria-label={tm.close}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <Timeline lang={lang} days={all} current={day.date} />
+      <a class="tm-archive" href={paths.archive(lang)}>{tm.archive}</a>
+    </div>
     <h1 style={`--step:${step}ms;--n:${tokens.length}`}>
       <span class="visually-hidden">{title}</span>
       <span class="stream" aria-hidden="true">{tokens.map((piece, i) => <span style={`--i:${i}`}>{piece}</span>)}<span class="caret"></span></span>
@@ -83,10 +124,46 @@ const narrow = fieldSvg(day, { cols: 32, rowsPerItem: 1, cell: 10, gap: 2 });
   </div>
 </article>
 
+<script is:inline>
+  (function () {
+    var panel = document.getElementById("tm");
+    if (!panel) return;
+    var strip = panel.querySelector(".timeline");
+    var bars = function () { return Array.prototype.slice.call(strip.querySelectorAll("a")); };
+    var current = function () { return strip.querySelector("[aria-current]"); };
+    // On open: the current day in view and focused, so the arrows start from it.
+    panel.addEventListener("toggle", function (e) {
+      if (e.newState !== "open") return;
+      strip.scrollLeft = strip.scrollWidth;
+      var cur = current();
+      if (cur) { cur.scrollIntoView({ block: "nearest", inline: "center" }); cur.focus({ preventScroll: true }); }
+    });
+    // Left/right: previous/next day; inside the open panel, move between days.
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+      if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+      var back = e.key === "ArrowLeft";
+      if (panel.matches(":popover-open")) {
+        var list = bars();
+        var i = list.indexOf(document.activeElement);
+        if (i < 0) i = list.indexOf(current());
+        var next = list[Math.max(0, Math.min(list.length - 1, i + (back ? -1 : 1)))];
+        if (next) next.focus();
+        e.preventDefault();
+        return;
+      }
+      var link = document.querySelector(back ? '.travel a[rel="prev"]' : '.travel a[rel="next"]');
+      if (link) location.href = link.href;
+    });
+  })();
+</script>
+
 <style>
   .meta {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     column-gap: 0.5rem;
     margin: clamp(1rem, 4vw, 3rem) 0 0.75rem;
     color: var(--ink-soft);
@@ -97,9 +174,141 @@ const narrow = fieldSvg(day, { cols: 32, rowsPerItem: 1, cell: 10, gap: 2 });
   .meta .long {
     display: none;
   }
-  .counter::before {
-    content: "·";
-    margin-inline-end: 0.5rem;
+  .travel {
+    display: flex;
+    align-items: center;
+    margin-inline-start: -0.75rem;
+  }
+  .step,
+  .when {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    font: inherit;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+  .step {
+    width: 2.75rem;
+  }
+  .step.off {
+    opacity: 0.3;
+  }
+  .when {
+    anchor-name: --when;
+    gap: 0.375rem;
+    padding: 0 0.75rem;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  a.step:hover,
+  .when:hover {
+    color: var(--ink);
+    background: var(--surface-strong);
+  }
+  .down {
+    display: flex;
+    color: var(--ink-soft);
+  }
+
+  .tm {
+    position: fixed;
+    inset: 4.5rem auto auto var(--gutter);
+    width: max-content;
+    min-width: 18rem;
+    max-width: min(44rem, calc(100vw - 2 * var(--gutter)));
+    margin: 0;
+    padding: 1rem 1.25rem 1.25rem;
+    border: 0;
+    border-radius: 0.75rem;
+    background: var(--surface);
+    color: var(--ink);
+    outline: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  .tm::backdrop {
+    background: rgb(0 0 0 / 0.3);
+  }
+  .tm-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+  .tm-title {
+    margin: 0;
+    font-weight: 600;
+  }
+  .tm-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-inline-end: -0.75rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+  .tm-close:hover {
+    color: var(--ink);
+    background: var(--surface-strong);
+  }
+  .tm-archive {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+    font-size: var(--text-small);
+  }
+  /* Where supported, the panel opens right under the date button. */
+  @supports (anchor-name: --a) {
+    @media (min-width: 40.01rem) {
+      .tm {
+        position-anchor: --when;
+        inset: anchor(bottom) auto auto anchor(left);
+        margin-top: 0.5rem;
+        position-try-fallbacks: flip-block;
+      }
+    }
+  }
+  /* Phones: a bottom sheet. */
+  @media (max-width: 40rem) {
+    .tm {
+      inset: auto 0 0 0;
+      width: 100%;
+      max-width: none;
+      border-radius: 0.75rem 0.75rem 0 0;
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tm {
+      transition: opacity 160ms ease, translate 160ms ease, display 160ms allow-discrete, overlay 160ms allow-discrete;
+    }
+    @starting-style {
+      .tm:popover-open {
+        opacity: 0;
+        translate: 0 0.5rem;
+      }
+    }
+  }
+
+  .counter {
+    padding-inline-start: 0.5rem;
+  }
+  /* Phones: the counter gets its own line under the day control. */
+  @media (max-width: 40rem) {
+    .counter {
+      flex-basis: 100%;
+      padding-inline-start: 0;
+    }
   }
   @media (min-width: 48rem) {
     .meta .short {
