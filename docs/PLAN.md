@@ -175,3 +175,14 @@ Schema and validation, routes, archive, RSS, sitemap, hreflang, canonical, 404, 
 - `npm ci && npm run build && npx vitest run && npx wrangler deploy --dry-run` pass.
 - Screenshots at 360 and 1440, hu and en, light and dark: home, day page, archive; both OG images and the favicon viewed.
 - Taste Skill `inspect.mjs` on a production build (`npx wrangler dev` or `astro preview`): no FAIL except `--allow headline-lines,hero-words,eyebrow,mono,numbering,few-pictures,no-footage,still-page`: headlines are the day's news titles (up to 90 characters), the mono date/counter line and story numbers are the approved direction, and a digest has no photos or video by design. No horizontal scroll 320–1920, visible focus on every control, reduced motion static, no theme flash on reload with a stored choice.
+
+## Part F: time machine (2026-12-10)
+
+Goal: reach other days from the top of the page, not only from the footer. Approved by the user.
+
+- `src/components/Timeline.astro`: every published day of the language as a vertical bar, oldest left, newest right, grouped by month (mono month label). Bar height = the day's token count over the largest day's (`countTokens`, min 8%). Each bar is a link to the day; its visible text is the day number, the rest of the long date and the token count are visually hidden so the accessible name contains the visible text. The current day: `aria-current="page"`, full accent; others accent at lower opacity, full on hover/focus.
+- Day header (home and day pages): the date in the mono meta line becomes the control `‹ [date ▾] ›`. ‹ › are links to the previous/next day (`rel=prev/next`), shown dimmed and inert when there is none; the date is a `<button popovertarget>` (label "Időgép: másik nap" / "Time machine: pick a day") opening a `popover` panel with the Timeline and a link to the archive. Desktop: panel fixed under the header; phone: bottom sheet. Popover gives light dismiss and Esc for free; works without JS.
+- Small inline JS: on open, scroll the strip to the current day; ←/→ go to the previous/next day when focus is not in a form field and no modifier is held; inside the open panel ←/→ move focus between bars.
+- Archive page: the same Timeline at the top, above the month lists. Footer archive link stays.
+- Touch targets ≥ 44 px; phones wrap the counter under the control row. Reduced motion: no panel animation.
+- Acceptance: build, tests (Timeline heights follow tokens, current day marked), screenshots 360/1440 hu/en light/dark with the panel open, keyboard path (Tab to the button, Enter, arrows, Esc returns focus), no horizontal scroll.
