@@ -1,10 +1,10 @@
 # daily-token
 
-Dendora Daily Token: a daily AI news site, Hungarian by default at https://token.dendora.hu ("Dendora Napi Token"), English at https://token.dendora.hu/en/. Repo docs, code and commits are in English.
+Dendora Daily Token: a daily AI news site, English by default at https://token.dendora.hu, Hungarian at https://token.dendora.hu/hu/ ("Dendora Napi Token"). Until 2026-12-10 it was the reverse; `worker/redirects.ts` sends the old `/en/…` and `/archivum/` URLs to their new place. Repo docs, code and commits are in English.
 
 ## Stack
 
-- Astro (static output in `./dist`), Node LTS (`.nvmrc`). i18n in `astro.config.mjs`: `hu` is the default locale without a prefix, `en` lives under `/en/`. Every page exists in both languages and links its counterpart with `hreflang`.
+- Astro (static output in `./dist`), Node LTS (`.nvmrc`). i18n in `astro.config.mjs`: `en` is the default locale without a prefix, `hu` lives under `/hu/`. Every page exists in both languages and links its counterpart with `hreflang`.
 - Cloudflare Worker `daily-token` with static assets (`wrangler.jsonc`). `worker/index.ts` runs first on every request and adds `X-Robots-Tag: noindex` on every host except `token.dendora.hu`, so workers.dev and preview URLs stay out of search engines.
 - `token.dendora.hu` is a Worker custom domain: Cloudflare owns its DNS record, don't edit it by hand.
 

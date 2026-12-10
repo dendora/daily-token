@@ -107,8 +107,8 @@ export function monthLabel(date: string, lang: Lang): string {
 }
 
 export const paths = {
-  home: (lang: Lang) => (lang === "hu" ? "/" : "/en/"),
-  day: (lang: Lang, date: string) => (lang === "hu" ? `/${date}/` : `/en/${date}/`),
-  archive: (lang: Lang) => (lang === "hu" ? "/archivum/" : "/en/archive/"),
-  rss: (lang: Lang) => (lang === "hu" ? "/rss.xml" : "/en/rss.xml"),
+  home: (lang: Lang) => (lang === "en" ? "/" : "/hu/"),
+  day: (lang: Lang, date: string) => (lang === "en" ? `/${date}/` : `/hu/${date}/`),
+  archive: (lang: Lang) => (lang === "en" ? "/archive/" : "/hu/archivum/"),
+  rss: (lang: Lang) => (lang === "en" ? "/rss.xml" : "/hu/rss.xml"),
 };
