@@ -1,13 +1,14 @@
-// Renders the Napi Token favicons from the site's own font: public/favicon.svg,
-// public/favicon.png (96 px) and public/apple-touch-icon.png (180 px).
+// Renders the Napi Token favicons from the site's own font: a "T" in Geist Bold
+// on an accent tile. Writes public/favicon.svg, public/favicon.png (96 px) and
+// public/apple-touch-icon.png (180 px, square).
 // Run: node scripts/favicon.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 
-const font = readFileSync(new URL("../src/assets/fonts/InstrumentSerif-Regular.ttf", import.meta.url));
-const tile = "#0f766e";
-const ink = "#f9fafb";
+const font = readFileSync(new URL("../src/assets/fonts/Geist-Bold.ttf", import.meta.url));
+const tile = "#2dd4bf";
+const ink = "#0a0b0d";
 
 async function svg(size, radius) {
   return satori(
@@ -17,13 +18,12 @@ async function svg(size, radius) {
         style: {
           width: size, height: size, display: "flex", alignItems: "center", justifyContent: "center",
           background: tile, borderRadius: radius, color: ink,
-          fontFamily: "Instrument Serif", fontSize: size * 0.84, letterSpacing: -size * 0.03,
-          lineHeight: 1, paddingTop: size * 0.06,
+          fontFamily: "Geist", fontWeight: 700, fontSize: size * 0.74, lineHeight: 1,
         },
-        children: "AI",
+        children: "T",
       },
     },
-    { width: size, height: size, fonts: [{ name: "Instrument Serif", data: font, weight: 400, style: "normal" }] },
+    { width: size, height: size, fonts: [{ name: "Geist", data: font, weight: 700, style: "normal" }] },
   );
 }
 
